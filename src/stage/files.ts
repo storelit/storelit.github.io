@@ -130,7 +130,7 @@ export async function fetchAll(
   sets: readonly string[],
   tell: (share: number) => void,
 ) {
-  const images = [...document.querySelectorAll<HTMLImageElement>('main img:not(.poster)')]
+  const images = [...document.querySelectorAll<HTMLImageElement>('main img')]
   for (const img of images) img.loading = 'eager'
   const list = wanted(screen, sets)
   // The rows show each mockup several times. It is one file.

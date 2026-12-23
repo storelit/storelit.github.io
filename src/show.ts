@@ -216,11 +216,13 @@ turned = () => {
   }
 }
 
+/** The set that a link leads to. It is brought back before the page goes there. */
+let bound = ''
 function keep(id: string) {
   const at = order.indexOf(id)
   for (const [n, other] of order.entries())
     for (const t of chapters.get(other)?.textures ?? []) {
-      if (Math.abs(n - at) <= 1) bring(t).catch(() => {})
+      if (Math.abs(n - at) <= 1 || other === bound) bring(t).catch(() => {})
       else letGo(t)
     }
 }
@@ -333,8 +335,19 @@ document.addEventListener('click', (e) => {
   const s = sections.find((q) => `#${q.el.id}` === a.hash)
   if (!s) return
   e.preventDefault()
-  scroll.jump(spot(s, a.dataset.at))
   history.replaceState(null, '', a.hash)
+  const { id } = s.cover ? sections[sections.indexOf(s) + 1]! : s
+  bound = id
+  load(id).catch(() => {})
+  const asked = performance.now()
+  const go = () => {
+    // Another link was followed since.
+    if (bound !== id) return
+    if (!ready(id) && performance.now() - asked < 1500) return void requestAnimationFrame(go)
+    scroll.jump(spot(s, a.dataset.at))
+    bound = ''
+  }
+  go()
 })
 
 /* ---------------------------------------------------------------- every frame */
