@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Storelit: screenshots in, store pictures, mockups and films out</title>
+    <meta name="description" content="Storelit turns plain screenshots into finished store pictures, 3D mockups and films. It runs on your own computer." />
+    <meta name="theme-color" content="#1b46e8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Screenshots in. Store pictures, mockups and films out." />
+    <meta property="og:description" content="Storelit turns plain screenshots into finished store pictures, 3D mockups and films. It runs on your own computer." />
+    <meta property="og:url" content="%SITE%" />
+    <meta property="og:image" content="%SITE%share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>document.documentElement.classList.add('js')</script>
+    <noscript><style>html .row, html .strip, html .reel, html #copy, html #styles { display: none; }</style></noscript>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-ink="light">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="slate" role="status">
+      <svg viewBox="0 0 100 214.4" aria-hidden="true"><rect x="2" y="2" width="96" height="210.4" rx="13.5" /><rect id="slate-fill" x="7" y="7" width="86" height="200.4" rx="9" /></svg>
+      <span class="unseen">Loading</span>
+    </div>
+
+    <header>
+      <a class="mark" href="#top"><span class="unseen">Storelit, to the top</span><span aria-hidden="true">storel<i></i>t</span></a>
+      <nav aria-label="Chapters">
+        <a href="#kits">Kits</a>
+        <a href="#stills">Stills</a>
+        <a href="#film">Film</a>
+        <a href="#light">Light</a>
+      </nav>
+      <a class="button small" href="%REPOSITORY%">GitHub</a>
+    </header>
+
+    <main>
+      <section id="top" class="chapter" data-chapter="ship" style="--back: #1b46e8; --long: 4.6">
+        <div class="hold">
+          <img class="poster" src="./posters/ship.webp" width="1600" height="900" loading="lazy" alt="The words SHIP IT as big blocks in a blue studio. Phones with a plant app stand in for both letters I." />
+          <div class="beat opening" data-from="-1" data-to="0.13">
+            <h1><span class="unseen">Ship it with Storelit.</span> <span class="line"><span>Screenshots in.</span></span> <span class="line"><span>Store pictures, mockups and films out.</span></span></h1>
+            <p class="act"><a class="button" href="%REPOSITORY%">Get it on GitHub</a><a class="quiet" href="#film" data-at="0.662">Watch a film it made</a></p>
+          </div>
+          <div class="beat low" data-from="0.45" data-to="0.86" data-rest="0.66">
+            <h2><span class="line"><span>It starts with</span></span> <span class="line"><span>plain screenshots</span></span></h2>
+            <p>Drop in captures, a recording and your logo. Each file is measured, sorted by the screen it came from, and your colours are read from the logo.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="kits" class="chapter" data-chapter="kits" style="--back: #d23f1c; --long: 7">
+        <div class="hold">
+          <img class="poster" src="./posters/kits.webp" width="1600" height="900" loading="lazy" alt="Seven store pictures and a feature graphic for the plant app Loam on a red wall." />
+          <div class="beat low" data-from="0.05" data-to="0.17" data-rest="0.12">
+            <h2><span class="line"><span>One set of screenshots,</span></span> <span class="line"><span>a whole store page</span></span></h2>
+          </div>
+          <div class="beat foot" data-from="0.29" data-to="0.99" data-rest="0.33">
+            <ol class="styles" id="styles" aria-label="Styles on show"></ol>
+            <p>Pick a style and all ten Play Store files follow, words and all. Every one is checked against the size and format the store asks for.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stores" class="chapter sheet" data-chapter="stores" data-cover>
+        <div class="hold">
+          <div class="shelf" id="shelf">
+            <div class="intro">
+              <h2>Eleven stores, all to scale</h2>
+              <p>Every file comes out at the exact size and format its store asks for, with the store's own rules checked. The rules carry their source and the date we read them.</p>
+              <p>These are real exports, drawn to one scale.</p>
+              <p class="small">The iPhones and iPads in them are drawn by us. Apple's marketing guidelines ask for Apple's own device pictures, so check them before you publish.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stills" class="chapter" data-chapter="stills" style="--back: #6f9a80; --long: 7">
+        <div class="hold">
+          <img class="poster" src="./posters/stills.webp" width="1600" height="900" loading="lazy" alt="The word STILLS in a green room with sunlight from a window. A phone stands in for the I." />
+          <div class="beat low" data-from="0.05" data-to="0.24" data-rest="0.14">
+            <h2><span class="line"><span>Stills with</span></span> <span class="line"><span>a set of their own</span></span></h2>
+            <p>Phones, tablets, laptops, monitors and windows, drawn in 3D from scratch. Your captures are on their screens before you pick a preset.</p>
+          </div>
+          <div class="beat low" data-from="0.32" data-to="0.48" data-rest="0.4">
+            <h2><span class="line"><span>Turn them</span></span> <span class="line"><span>by hand</span></span></h2>
+            <p>Drag a device to any angle in the editor. The stage here turns too, so give it a push.</p>
+          </div>
+          <div class="beat low" data-from="0.56" data-to="0.72" data-rest="0.64">
+            <h2><span class="line"><span>Phone, laptop,</span></span> <span class="line"><span>same light</span></span></h2>
+            <p>Put several devices in one scene. Each takes the capture that fits its screen.</p>
+          </div>
+          <div class="beat low" data-from="0.8" data-to="1.2" data-rest="0.9">
+            <h2><span class="line"><span>Browser windows</span></span> <span class="line"><span>count as well</span></span></h2>
+            <p>Extensions and web apps get windows and laptops, never a phone they do not run on.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="mockups" class="chapter rows" data-chapter="mockups" data-cover>
+        <div class="words">
+          <h2>Twelve mockups, wide, square and tall</h2>
+          <p>Straight from the tool, untouched. The captures are from three sample apps we made up.</p>
+        </div>
+        <div class="row" data-row="1"></div>
+        <div class="row" data-row="-1"></div>
+        <div class="row" data-row="1"></div>
+        <p class="note">Some of these show Apple-style devices that we drew. Apple's marketing guidelines ask for Apple's own device pictures, so check them before you publish such a picture.</p>
+      </section>
+
+      <section id="film" class="chapter" data-chapter="film" data-cut style="--back: #7a0f0c; --long: 8">
+        <div class="hold">
+          <img class="poster" src="./posters/film.webp" width="1600" height="900" loading="lazy" alt="A film camera on rails in front of the word FILM in a red theatre." />
+          <div class="beat low" data-from="0.05" data-to="0.2" data-rest="0.13">
+            <h2><span class="line"><span>One recording in,</span></span> <span class="line"><span>a launch film out</span></span></h2>
+            <p>Eleven films with their camera moves already planned, for one phone, a laptop or a whole family of devices.</p>
+          </div>
+          <div class="beat low" data-from="0.26" data-to="0.45" data-rest="0.36">
+            <h2><span class="line"><span>The camera</span></span> <span class="line"><span>knows its marks</span></span></h2>
+            <p>Your recording plays on the device while the camera moves. You get an MP4 at 1080p or 4K, in 30 or 60 frames a second.</p>
+          </div>
+          <div class="reel" id="reel"><video muted loop playsinline preload="metadata" aria-label="A film made by Storelit: a phone with the sample app Loam turns on a lit stage"></video></div>
+          <div class="beat strip" data-from="0.66" data-to="1.3" data-rest="0.8">
+            <h2>Eleven films</h2>
+            <ol id="films"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="light" class="chapter" data-chapter="light" style="--back: #2f2a2b; --long: 7">
+        <div class="hold">
+          <img class="poster" src="./posters/light.webp" width="1600" height="900" loading="lazy" alt="The word LIGHT in clay, lit by studio lamps." />
+          <div class="beat low" data-from="0.02" data-to="0.36" data-rest="0.2">
+            <h2><span class="line"><span>Light that</span></span> <span class="line"><span>behaves like light</span></span></h2>
+            <p>Finished frames are ray traced on your graphics card. Every path is followed from lamp to floor to phone.</p>
+          </div>
+          <div class="beat low" data-from="0.44" data-to="0.62" data-rest="0.54">
+            <h2><span class="line"><span>Quick to try,</span></span> <span class="line"><span>slow to finish</span></span></h2>
+            <p>Set up the shot in the quick view. Trace it when it is right. Tracing needs a graphics card with WebGPU, and the quick look works without one.</p>
+          </div>
+          <div class="pair" id="pair">
+            <picture><source media="(max-aspect-ratio: 82/100)" srcset="./films/steps-quick-tall.webp" /><img src="./films/steps-quick-wide.webp" alt="A frame of the film in the quick view" loading="lazy" /></picture>
+            <picture class="over"><source media="(max-aspect-ratio: 82/100)" srcset="./films/steps-traced-tall.webp" /><img src="./films/steps-traced-wide.webp" alt="The same frame, ray traced" loading="lazy" /></picture>
+            <span class="tag traced">Traced</span><span class="tag quick">Quick</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="agents" class="chapter" data-chapter="desk" style="--back: #ff86b1; --long: 6">
+        <div class="hold">
+          <img class="poster" src="./posters/desk.webp" width="1600" height="900" loading="lazy" alt="A laptop with commands on its screen. Store pictures and mockups fly out of it." />
+          <div class="beat low" data-from="0.06" data-to="0.5" data-rest="0.3">
+            <h2><span class="line"><span>Your agent can</span></span> <span class="line"><span>do all of it</span></span></h2>
+            <p>Everything in the editor is also a command, with answers a program can read. It comes with a guide that teaches an agent the whole tool.</p>
+          </div>
+          <div class="beat foot local" data-from="0.66" data-to="0.88" data-rest="0.78">
+            <h2><span class="line"><span>And nothing</span></span> <span class="line"><span>leaves your desk</span></span></h2>
+            <p>It runs on 127.0.0.1. No account, no upload, no requests to other machines.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="start" class="chapter" data-chapter="finale" style="--back: #f9a825; --long: 5.4">
+        <div class="hold">
+          <img class="poster" src="./posters/finale.webp" width="1600" height="900" loading="lazy" alt="The words SHIP IT, made of hundreds of store pictures." />
+          <div class="beat last" data-from="0.8" data-to="9" data-rest="1">
+            <div>
+              <p class="lede">Clone it, start it, drop in your screenshots.</p>
+              <p class="act"><a class="button" href="%REPOSITORY%">Get it on GitHub</a><span class="needs">Needs Node 22 and Chrome, Edge or Brave</span></p>
+            </div>
+            <div class="command"><pre><code id="command">%COMMANDS%</code></pre><button type="button" id="copy">Copy</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="mark big"><span aria-hidden="true">storel<i></i>t</span><span class="unseen">Storelit</span></p>
+      <div class="fine">
+        <p>Every store picture, mockup, film and film frame on this page was exported by Storelit. The sets around them were built for this page: their light was worked out in Blender, and the phones, laptops, monitor and windows standing in them are the tool's own models.</p>
+        <p>Loam, Halfpace and Penmark are invented apps, made to have something to show.</p>
+        <p>Store names belong to their owners, who have nothing to do with this page.</p>
+        <p>Any iPhone, iPad or Mac on this page is our own drawing. Apple's marketing guidelines ask for Apple's own device pictures.</p>
+        <p><a href="%REPOSITORY%">Source on GitHub</a> <a href="./licences.txt">Licences of fonts and code</a></p>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
