@@ -102,6 +102,19 @@ const watch = new IntersectionObserver(
   { threshold: 0.6 },
 )
 
+// Pictures come from four screens away, so that a quick flick does not outrun them.
+const near = new IntersectionObserver(
+  (list) => {
+    for (const e of list) {
+      if (!e.isIntersecting) continue
+      const img = e.target as HTMLImageElement
+      img.src = img.dataset.src!
+      near.unobserve(img)
+    }
+  },
+  { rootMargin: '400% 0px' },
+)
+
 function card(item: Item) {
   const box = make('article', `card ${item.kit}`)
   const open = make('a', 'cover')
@@ -113,8 +126,9 @@ function card(item: Item) {
     if (!calm) watch.observe(v)
   } else {
     const img = make('img')
-    Object.assign(img, { width: 960, height: item.kit === 'mockups' ? 540 : 600, loading: 'lazy', decoding: 'async', alt: '' })
-    img.src = `${base}${item.kit}/${item.id}/cover.webp`
+    Object.assign(img, { width: 960, height: item.kit === 'mockups' ? 540 : 600, decoding: 'async', alt: '' })
+    img.dataset.src = `${base}${item.kit}/${item.id}/cover.webp`
+    near.observe(img)
     open.append(img)
   }
   const words = make('div', 'words')
