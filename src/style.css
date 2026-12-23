@@ -28,6 +28,7 @@ a { color: inherit; }
 #slate { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; background: #1b46e8; transition: opacity 0.5s, visibility 0.5s; }
 #slate svg { height: min(34vh, 260px); fill: none; stroke: var(--cream); stroke-width: 4; }
 #slate-fill { fill: var(--cream); stroke: none; transform-origin: 50% 100%; transform-box: fill-box; transform: scaleY(var(--loaded, 0)); transition: transform 0.35s var(--ease); }
+#share { margin-top: 20px; text-align: center; color: var(--cream); font: 500 18px / 1 var(--mono); font-variant-numeric: tabular-nums; }
 body.on #slate { opacity: 0; visibility: hidden; }
 
 /* Head */
@@ -119,7 +120,7 @@ body.on .opening .act { animation: appear 0.8s var(--ease) 1.95s backwards; }
 .waiting .poster { opacity: 1; visibility: visible; transition: none; }
 
 /* The film that leaves its monitor */
-.reel { position: absolute; inset: 0; visibility: hidden; will-change: clip-path; }
+.reel { position: absolute; inset: 0; visibility: hidden; will-change: clip-path; background: #2a0d10 center / cover; }
 .reel video { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
 .strip { bottom: 0; left: 0; right: 0; padding: 0 var(--edge) clamp(24px, 4.5vh, 48px); --ink: var(--cream); color: var(--cream); overflow: clip; background: linear-gradient(transparent, #120708e0 45%); padding-top: 18vh; }
 .strip h2 { font-size: clamp(36px, 4.6vw, 80px); margin-bottom: 16px; transform: translateY(calc((1 - var(--in)) * 40px)); opacity: var(--in); }

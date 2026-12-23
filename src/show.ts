@@ -14,6 +14,7 @@ import { createScroll } from './scroll'
 import type { View } from './stage/camera'
 import { makeDevice } from './stage/device'
 import { createEngine } from './stage/engine'
+import { fetchAll, file, rolling } from './stage/files'
 import { bePatient, bring, isHere, letGo, moving, picture, saveMemory, usePictures } from './stage/pictures'
 import { iris, slats, sweep, type Wipe } from './stage/wipes'
 
@@ -127,19 +128,32 @@ function speak(s: Section, p: number) {
 
 /* ---------------------------------------------------------------- loading */
 
-const slate = (k: number) => one<HTMLElement>('#slate').style.setProperty('--loaded', String(k))
+// Fetching is most of the wait. The rest is building the sets out of what has come.
+const wait = { fetched: 0, built: 0 }
+const slate = () => {
+  const k = wait.fetched * 0.85 + wait.built * 0.15
+  one<HTMLElement>('#slate').style.setProperty('--loaded', k.toFixed(4))
+  one<HTMLElement>('#share').textContent = `${Math.floor(k * 100)}%`
+}
+/** Pictures of light are big: only the sets nearby have theirs on the graphics card. */
+const order = sections.filter((s) => !s.cover).map((s) => s.id)
+let first = sections[0]!
+for (const s of sections) if (!s.cover && scrollY >= s.top - view.height) first = s
+const everything = fetchAll({ tall: view.tall, phone: view.light }, [first.id, ...order], (share) => {
+  wait.fetched = share
+  slate()
+})
 const captures = await Promise.all(Array.from({ length: 8 }, (_, i) => picture(`${base}captures/loam-${i + 1}.webp`)))
-slate(0.4)
 
-const lead: Lead = (() => {
+const lead: Lead & { film: HTMLVideoElement } = (() => {
   const device = makeDevice('android-round', 0.45, '#30343a')
   const film = document.createElement('video')
-  Object.assign(film, { muted: true, loop: true, playsInline: true, src: `${base}captures/loam.mp4` })
+  Object.assign(film, { muted: true, loop: true, playsInline: true })
   const shown = moving(film)
-  if (!still) film.play().catch(() => {})
   const playing = () => film.readyState >= 3 && !film.paused
   return {
     device,
+    film,
     screen(what) {
       device.show(what === 'play' ? (playing() ? shown : captures[0]!) : captures[what]!)
     },
@@ -154,9 +168,12 @@ const makers: Record<string, () => Promise<Chapter>> = {
   stills: () => stills(renderer, captures),
   film: async () => {
     const format = view.tall ? 'tall' : 'wide'
-    video.poster = `${base}films/hero-traced-${format}.webp`
-    video.src = `${base}films/hero-${format}.mp4`
-    video.preload = 'auto'
+    const poster = URL.createObjectURL(await file(`${base}films/hero-traced-${format}.webp`))
+    video.poster = poster
+    // Under the film, for browsers that show nothing of it before it plays.
+    reel.style.backgroundImage = `url(${poster})`
+    await rolling(video, `${base}films/hero-${format}.mp4`)
+    video.pause()
     if (still) video.controls = true
     return film(renderer, video, await picture(`${base}films/hero-traced-wide.webp`))
   },
@@ -199,8 +216,6 @@ turned = () => {
   }
 }
 
-/** Pictures of light are big: only the sets nearby have theirs on the graphics card. */
-const order = sections.filter((s) => !s.cover).map((s) => s.id)
 function keep(id: string) {
   const at = order.indexOf(id)
   for (const [n, other] of order.entries())
@@ -477,13 +492,17 @@ function frame(now: number) {
 const linked = sections.find((s) => `#${s.el.id}` === location.hash)
 if (linked && Math.abs(scrollY - linked.top) < 4) scrollTo({ top: spot(linked), behavior: 'instant' })
 
-let first = sections[0]!
-for (const s of sections) if (!s.cover && scrollY >= s.top - view.height) first = s
+if (first.cover) first = sections[0]!
+// All sets are built before the page begins. Those far away then leave the card again, and need no fetching later.
+for (const id of new Set([first.id, ...order])) {
+  const c = await load(id).catch(() => undefined)
+  if (Math.abs(order.indexOf(id) - order.indexOf(first.id)) > 1) for (const t of c?.textures ?? []) letGo(t)
+  wait.built += 1 / order.length
+  slate()
+}
+await Promise.all([everything, rolling(lead.film, `${base}captures/loam.mp4`).catch(() => {}), document.fonts.ready])
+if (still) lead.film.pause()
 const opening = await load(first.id)
-slate(0.85)
-await renderer.compileAsync(opening.scene, opening.camera)
-slate(1)
-await document.fonts.ready
 begun = performance.now() / 1000
 last = performance.now()
 ;(opening as Awaited<ReturnType<typeof ship>>).begin?.(0.25)
@@ -492,17 +511,21 @@ body.classList.add('on')
 bePatient()
 requestAnimationFrame(frame)
 
-// The other sets come one by one while nothing else is asked for.
-const rest = () => {
-  const id = order.find((q) => !asked.has(q))
-  if (id)
-    load(id).then(
-      () => setTimeout(rest, 300),
-      () => setTimeout(rest, 4000),
+// A phone that saves its battery plays films only after a touch.
+addEventListener(
+  'touchend',
+  () => {
+    if (still) return
+    lead.film.play().catch(() => {})
+    if (!video.paused) return
+    const away = reel.style.visibility !== 'visible'
+    video.play().then(
+      () => away && video.pause(),
+      () => {},
     )
-}
-const { connection } = navigator as { connection?: { saveData?: boolean } }
-if (!connection?.saveData) setTimeout(rest, 4500)
+  },
+  { once: true, passive: true },
+)
 
 if (import.meta.env.DEV)
   Object.assign(window, {

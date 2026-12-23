@@ -3,6 +3,7 @@
  * copy in memory is let go at once. A picture that is far away leaves the card and comes back from its file.
  */
 import * as THREE from 'three'
+import { file } from './files'
 
 const AS_IT_IS: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
 const card: { renderer?: THREE.WebGLRenderer; small: boolean; patient: boolean } = { small: false, patient: false }
@@ -10,7 +11,7 @@ const card: { renderer?: THREE.WebGLRenderer; small: boolean; patient: boolean }
 export function usePictures(renderer: THREE.WebGLRenderer) {
   card.renderer = renderer
 }
-/** Small cards and phones get pictures of light at half their size: a quarter of the memory. */
+/** Phones get smaller files, made by studio/small.mjs: less to fetch, and a quarter of the memory. */
 export const saveMemory = (on: boolean) => {
   card.small = on
 }
@@ -35,16 +36,7 @@ export function handOverFilms() {
 }
 
 type State = 'here' | 'coming' | 'away'
-const files = new WeakMap<THREE.Texture, { file: Blob; small: number; state: State }>()
-
-async function bitmap(file: Blob, small: number) {
-  const whole = await createImageBitmap(file, AS_IT_IS)
-  if (small >= 1) return whole
-  const [resizeWidth, resizeHeight] = [Math.round(whole.width * small), Math.round(whole.height * small)]
-  const part = await createImageBitmap(whole, { ...AS_IT_IS, resizeWidth, resizeHeight, resizeQuality: 'medium' })
-  whole.close()
-  return part
-}
+const files = new WeakMap<THREE.Texture, { data: Blob; state: State }>()
 
 let turn: Promise<unknown> = Promise.resolve()
 /** One picture a frame, in the order they are ready. */
@@ -60,16 +52,15 @@ function handOver(t: THREE.Texture) {
   return mine
 }
 
-/** A picture, ready on the card. `small` is its size where memory is short. */
-export async function picture(url: string, small = 1): Promise<THREE.Texture> {
-  const answer = await fetch(url)
-  if (!answer.ok) throw new Error(`${url}: ${answer.status}`)
-  const file = await answer.blob()
+/** A picture, ready on the card. `small` when there is a smaller file for phones. */
+export async function picture(url: string, small = false): Promise<THREE.Texture> {
+  const { BASE_URL } = import.meta.env
+  const data = await file(small && card.small ? url.replace(BASE_URL, `${BASE_URL}small/`) : url)
   const t = new THREE.Texture()
   t.flipY = false
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = Math.min(8, card.renderer!.capabilities.getMaxAnisotropy())
-  files.set(t, { file, small: card.small ? small : 1, state: 'away' })
+  files.set(t, { data, state: 'away' })
   await bring(t)
   return t
 }
@@ -82,7 +73,7 @@ export async function bring(t: THREE.Texture) {
   if (own?.state !== 'away') return
   own.state = 'coming'
   try {
-    t.image = await bitmap(own.file, own.small)
+    t.image = await createImageBitmap(own.data, AS_IT_IS)
     await handOver(t)
     own.state = 'here'
   } catch (e) {

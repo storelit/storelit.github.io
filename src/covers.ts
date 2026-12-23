@@ -97,7 +97,8 @@ export function fillFilms(list: HTMLElement) {
       src: `${base}films/${name.toLowerCase()}-${name === 'Hero' || name === 'Steps' ? 'small' : 'traced-wide'}.webp`,
       alt: '',
       loading: 'lazy',
-      decoding: 'async',
+      // Small, and must be there with its frame.
+      decoding: 'sync',
     })
     li.append(img, make('span', '', name))
     list.append(li)

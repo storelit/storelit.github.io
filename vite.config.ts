@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,6 +31,20 @@ function licences() {
   )
 }
 
+/** What the page has to fetch, so that its loading bar can tell the truth. */
+const sizes = (): Plugin => ({
+  name: 'sizes',
+  resolveId: (id) => (id === 'virtual:sizes' ? '\0sizes' : undefined),
+  load(id) {
+    if (id !== '\0sizes') return
+    const files = readdirSync(join(here, 'public'), { recursive: true, encoding: 'utf8' })
+      .map((f) => [f.replaceAll('\\', '/'), statSync(join(here, 'public', f))] as const)
+      .filter(([f, s]) => s.isFile() && f.includes('/'))
+      .map(([f, s]) => [f, s.size])
+    return `export default ${JSON.stringify(Object.fromEntries(files))}`
+  },
+})
+
 const page = (): Plugin => ({
   name: 'page',
   buildStart: licences,
@@ -44,7 +58,7 @@ const page = (): Plugin => ({
 // Relative, since the page lives in a folder of the domain: <name>.github.io/<repository>/.
 export default defineConfig({
   base: './',
-  plugins: [page()],
+  plugins: [page(), sizes()],
   server: { host: '127.0.0.1', port: 4300, strictPort: true, watch: { ignored: ['**/studio/out/**'] } },
   preview: { host: '127.0.0.1', port: 4301, strictPort: true },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },

@@ -23,13 +23,11 @@ export async function kits(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   const textures = [...baked.textures]
   const pictures: (THREE.Texture | undefined)[] = STYLES.map(() => undefined)
   const get = async (i: number) => {
-    const t = await picture(`${import.meta.env.BASE_URL}kits/play-${STYLES[i]!.id}.webp`, 0.75)
+    const t = await picture(`${import.meta.env.BASE_URL}kits/play-${STYLES[i]!.id}.webp`, true)
     pictures[i] = t
     textures.push(t)
   }
-  await get(0)
-  // The rest arrive while the first is on show.
-  void STYLES.slice(1).reduce((before, _, i) => before.then(() => get(i + 1)), Promise.resolve())
+  await Promise.all(STYLES.map((_, i) => get(i)))
 
   const scene = new THREE.Scene()
   const back = new THREE.Color()

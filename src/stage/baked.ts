@@ -1,5 +1,6 @@
 /** Sets whose light was worked out beforehand by studio/bake.py: shapes, and pictures that hold colour and light. */
 import * as THREE from 'three'
+import { file } from './files'
 import { picture } from './pictures'
 
 interface Entry {
@@ -62,9 +63,7 @@ function geometryOf(e: Entry, data: ArrayBuffer) {
 
 /** The shapes travel packed. A server may have unpacked them on the way. */
 async function shapes(url: string) {
-  const answer = await fetch(url)
-  if (!answer.ok) throw new Error(`${url}: ${answer.status}`)
-  const data = await answer.arrayBuffer()
+  const data = await (await file(url)).arrayBuffer()
   const [a, b] = new Uint8Array(data, 0, 2)
   if (a !== 0x1f || b !== 0x8b) return data
   return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -72,12 +71,12 @@ async function shapes(url: string) {
 
 export async function loadBaked(id: string, rough = 0.42): Promise<Baked> {
   const [listing, data] = await Promise.all([
-    fetch(`${base}${id}.json`).then((r) => r.json() as Promise<Listing>),
+    file(`${base}${id}.json`).then(async (f) => JSON.parse(await f.text()) as Listing),
     shapes(`${base}${id}.pack`),
   ])
   const { layers } = listing
   const some = listing.parts.length > 1
-  const load = (kind: string) => Promise.all(layers.map((l) => picture(`${base}${id}-${kind}-${l}.webp`, 0.5)))
+  const load = (kind: string) => Promise.all(layers.map((l) => picture(`${base}${id}-${kind}-${l}.webp`, true)))
   const [grounds, things] = await Promise.all([load('ground'), some ? load('things') : Promise.resolve([])])
   const shared = { value: layers.map((_, i): number => (i ? 0 : 1)) }
 

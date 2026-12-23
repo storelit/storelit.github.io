@@ -36,6 +36,10 @@ node studio/make.mjs ship --only-look   # one picture in a few seconds, in studi
 node studio/make.mjs ship               # the real thing, about a minute for a set
 ```
 
+**Loading**: everything a screen needs is fetched behind the loading bar (`src/stage/files.ts`), and the page begins only
+when all of it is there. Phones get smaller files from `public/small/`. After new pictures of light or kits, run
+`node studio/small.mjs`.
+
 **Store pictures, mockups and films** are files the tool exported. `studio/pictures.mjs` turns a folder of exports into
 the page's smaller ones.
 
