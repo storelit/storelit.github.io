@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
-import { COMMANDS, NAME, REPOSITORY } from './src/site.ts'
+import { ASK, INSTALL, NAME, REPOSITORY } from './src/site.ts'
 
 /** Where the page is served, for previews in chats and on social sites. Publishing fills it in. */
 const SITE = `${(process.env.SITE ?? 'http://127.0.0.1:4300').replace(/\/$/, '')}/`
@@ -52,7 +52,8 @@ const page = (): Plugin => ({
     html
       .replaceAll('%SITE%', SITE)
       .replaceAll('%REPOSITORY%', REPOSITORY)
-      .replace('%COMMANDS%', COMMANDS.map((c) => `<span><b>$ </b>${c}</span>`).join('')),
+      .replace('%INSTALL%', INSTALL)
+      .replace('%ASK%', ASK),
 })
 
 // Relative, since the page lives in a folder of the domain: <name>.github.io/<repository>/.

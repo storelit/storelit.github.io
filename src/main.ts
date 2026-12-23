@@ -1,6 +1,6 @@
 /** The page's own content first, then the show on top of it where the browser can draw it. */
 import { fillFilms, fillRows, fillShelf } from './covers'
-import { COMMANDS } from './site'
+import { INSTALL } from './site'
 import { STYLES } from './styles'
 
 const one = <T extends Element>(q: string) => document.querySelector<T>(q)!
@@ -14,7 +14,7 @@ fillRows([...document.querySelectorAll<HTMLElement>('.row')])
 fillFilms(one<HTMLElement>('#films'))
 one('#copy').addEventListener('click', async (e) => {
   const button = e.currentTarget as HTMLButtonElement
-  await navigator.clipboard.writeText(COMMANDS.join('\n'))
+  await navigator.clipboard.writeText(INSTALL)
   button.textContent = 'Copied'
   setTimeout(() => {
     button.textContent = 'Copy'
