@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import showcase from './src/showcase.json' with { type: 'json' }
 import { ASK, INSTALL, NAME, REPOSITORY } from './src/site.ts'
 
 /** Where the page is served, for previews in chats and on social sites. Publishing fills it in. */
@@ -39,11 +40,15 @@ const sizes = (): Plugin => ({
     if (id !== '\0sizes') return
     const files = readdirSync(join(here, 'public'), { recursive: true, encoding: 'utf8' })
       .map((f) => [f.replaceAll('\\', '/'), statSync(join(here, 'public', f))] as const)
-      .filter(([f, s]) => s.isFile() && f.includes('/'))
+      // The gallery is a page of its own.
+      .filter(([f, s]) => s.isFile() && f.includes('/') && !f.startsWith('gallery/'))
       .map(([f, s]) => [f, s.size])
     return `export default ${JSON.stringify(Object.fromEntries(files))}`
   },
 })
+
+const count = (which: (id: string) => boolean) =>
+  showcase.kits.filter((k) => which(k.id)).reduce((n, k) => n + k.templates.length, 0)
 
 const page = (): Plugin => ({
   name: 'page',
@@ -52,7 +57,13 @@ const page = (): Plugin => ({
     html
       .replaceAll('%SITE%', SITE)
       .replaceAll('%REPOSITORY%', REPOSITORY)
-      .replace('%INSTALL%', INSTALL)
+      .replaceAll('%INSTALL%', INSTALL)
+      // A line never ends inside --skill.
+      .replace('%INSTALL_PARTS%', INSTALL.replace(/--\w+/, '<span class="flag">$&</span>'))
+      .replaceAll('%STORES%', String(count((id) => id !== 'mockups')))
+      .replaceAll('%MOCKUPS%', String(count((id) => id === 'mockups')))
+      .replaceAll('%FILMS%', String(showcase.films.length))
+      .replaceAll('%VERSION%', showcase.version)
       .replace('%ASK%', ASK),
 })
 
@@ -62,5 +73,5 @@ export default defineConfig({
   plugins: [page(), sizes()],
   server: { host: '127.0.0.1', port: 4300, strictPort: true, watch: { ignored: ['**/studio/out/**'] } },
   preview: { host: '127.0.0.1', port: 4301, strictPort: true },
-  build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
+  build: { rolldownOptions: { input: ['index.html', 'showcase.html'] }, target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
 })

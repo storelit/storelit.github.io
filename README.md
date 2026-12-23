@@ -43,6 +43,16 @@ when all of it is there. Phones get smaller files from `public/small/`. After ne
 **Store pictures, mockups and films** are files the tool exported. `studio/pictures.mjs` turns a folder of exports into
 the page's smaller ones.
 
+**The showcase** (`showcase.html`) is a page of its own: every template and film with the prompt that makes it
+(`src/prompts.ts`). Its pictures are not part of the first page's loading. After a release of the app, set `VERSION` in
+`studio/showcase-app.mjs` and draw it again, with the app's repository beside this one:
+
+```
+node studio/showcase-films.mjs          # every film with traced light, about 5 minutes each
+node studio/showcase.mjs                # every template, about 3 minutes, and the films made smaller
+node studio/showcase-share.mjs          # the picture for chats, while pnpm dev runs
+```
+
 ## Checks
 
 ```sh
