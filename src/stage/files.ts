@@ -83,6 +83,14 @@ export function file(url: string): Promise<Blob> {
   return coming
 }
 
+/** Shapes travel packed. A server may have unpacked them on the way. */
+export async function unpacked(url: string) {
+  const data = await (await file(url)).arrayBuffer()
+  const [a, b] = new Uint8Array(data, 0, 2)
+  if (a !== 0x1f || b !== 0x8b) return data
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
 const sizeOf = (url: string) => sizes[url.replace(new URL(base, location.href).href, '').replace(base, '')] ?? 0
 
 /** The file a picture will show. The browser says so itself only once it has begun to fetch it. */
@@ -111,7 +119,7 @@ function wanted(screen: { tall: boolean; phone: boolean }, sets: readonly string
   const otherShip = screen.tall ? /sets\/ship(\.|-(?!tall))/ : /sets\/ship-tall/
   const films = [`films/hero-${format}.mp4`, `films/hero-traced-${format}.webp`, 'films/hero-traced-wide.webp']
   const rank = (f: string) => {
-    if (/captures\//.test(f)) return -1
+    if (/(captures|models)\//.test(f)) return -1
     const n = sets.findIndex((s) => f.includes(`${s}-`) || f.includes(`${s}.`) || f.includes(`${s}/`))
     return n < 0 ? sets.length : n
   }
@@ -119,7 +127,7 @@ function wanted(screen: { tall: boolean; phone: boolean }, sets: readonly string
     .filter((f) => {
       if (otherShip.test(f)) return false
       if (screen.phone ? `small/${f}` in sizes : f.startsWith('small/')) return false
-      return /^(small\/)?(sets|kits|captures)\//.test(f) || films.includes(f)
+      return /^(small\/)?(sets|kits|captures|models)\//.test(f) || films.includes(f)
     })
     .sort((a, b) => rank(a) - rank(b))
 }

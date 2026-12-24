@@ -10,7 +10,7 @@ mkdirSync(`${site}public/posters`, { recursive: true })
 mkdirSync(`${site}studio/out`, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.SITE_BROWSER ?? '/usr/bin/brave',
-  args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'],
+  args: ['--use-angle=vulkan', '--ignore-gpu-blocklist'],
 })
 const open = async (width, height) => {
   const page = await browser.newPage({ viewport: { width, height } })

@@ -1,9 +1,12 @@
 /** The product's own devices, as they stand in its films, for the page's sets. */
 import { buildSolid } from '../devices/solid'
-import type { DeviceId } from '../devices/kinds'
+import { type DeviceId, screenOf } from '../devices/kinds'
+import { loadModels } from '../devices/models'
+import { SHOWN } from '../devices/shown'
 import * as THREE from 'three'
 import { frontOf } from '../devices/devices'
 import { RAD } from '../maths'
+import { unpacked } from './files'
 
 /** Real widths are in tens of centimetres. On the page a phone is 1 wide. */
 const PER_PHONE = 1 / 0.74
@@ -21,6 +24,22 @@ export interface Device {
   /** Stands it at a place, on its lowest point, turned as in the films. */
   stand(place: { x?: number; y?: number; z?: number; yaw?: number; pitch?: number; spin?: number }): void
   screen: THREE.Mesh
+}
+
+/** The models have to be here before a device is made. */
+export const loadDevices = () =>
+  loadModels((id) => unpacked(`${import.meta.env.BASE_URL}models/${id}.pack`), SHOWN)
+
+/**
+ * Shows pictures of another shape whole, as the app does. A picture's edge goes on beyond it by itself, so what is left
+ * over takes the colours of that edge.
+ */
+function whole(screen: THREE.Mesh, id: DeviceId, aspect: number) {
+  const part = screenOf(id, aspect) / aspect
+  if (Math.abs(part - 1) < 0.006) return
+  const uv = screen.geometry.getAttribute('uv')
+  const [u, v] = [Math.max(1, part), Math.max(1, 1 / part)]
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * u + 0.5, (uv.getY(i) - 0.5) * v + 0.5)
 }
 
 const blank = new THREE.Texture()
@@ -45,6 +64,7 @@ export function makeDevice(id: DeviceId, aspect: number, body?: string): Device 
     blank,
     () => screen,
   )
+  whole(parts.screen, id, aspect)
   const scale = PER_PHONE / k
   parts.device.scale.setScalar(scale)
   const group = new THREE.Group()

@@ -12,7 +12,7 @@ import { moveRows } from './covers'
 import { damp, easeInOut, mix, part, RAD } from './maths'
 import { createScroll } from './scroll'
 import type { View } from './stage/camera'
-import { makeDevice } from './stage/device'
+import { loadDevices, makeDevice } from './stage/device'
 import { createEngine } from './stage/engine'
 import { fetchAll, file, rolling } from './stage/files'
 import { bePatient, bring, isHere, letGo, moving, picture, saveMemory, usePictures } from './stage/pictures'
@@ -143,7 +143,10 @@ const everything = fetchAll({ tall: view.tall, phone: view.light }, [first.id, .
   wait.fetched = share
   slate()
 })
-const captures = await Promise.all(Array.from({ length: 8 }, (_, i) => picture(`${base}captures/loam-${i + 1}.webp`)))
+const [captures] = await Promise.all([
+  Promise.all(Array.from({ length: 8 }, (_, i) => picture(`${base}captures/loam-${i + 1}.webp`))),
+  loadDevices(),
+])
 
 const lead: Lead & { film: HTMLVideoElement } = (() => {
   const device = makeDevice('android-round', 0.45, '#30343a')

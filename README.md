@@ -22,10 +22,12 @@ The page makes no requests to other machines: fonts, pictures and films are serv
 | Drawing, wipes, devices, the camera's language                            | `src/stage/`                  |
 | Shapes, colours and lamps of the sets                                     | `studio/sets.ts`              |
 
-**Devices** are drawn by `src/devices/`, copied from the app (`packages/render/src` and `packages/schema/src/devices.ts`).
-Copy them again when the app's devices change.
+**Devices** are the app's own: `node studio/devices.mjs` copies the code that builds them to `src/devices/` and the models
+that the page shows to `public/models/`, from the app's repository beside this one. Run it again when the app's devices
+change, and then bake the light, export the pictures and take the posters anew.
 
-**Letters** are our own, cut from the outline of the phone (`studio/letters.py`), so that a phone fits as the "I".
+**Letters** are our own, cut from the outline of the phone (`studio/letters.py`), so that a phone fits as the "I". When the
+phone's shape changes, change `H` and `R` there and run `python3 studio/outlines.py`.
 
 **Light** is worked out beforehand: `studio/bake.py` builds a set in Blender, follows its light and writes it into
 pictures. In the browser a set is only shapes with pictures on them, which is why it runs on phones. After a change in

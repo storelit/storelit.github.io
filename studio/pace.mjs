@@ -12,7 +12,7 @@ const [width, height] = option('size', '1440x900').split('x').map(Number)
 const browser = await chromium.launch({
   executablePath: process.env.SITE_BROWSER ?? '/usr/bin/brave',
   args: [
-    `--use-angle=${option('gl', 'gl-egl')}`,
+    `--use-angle=${option('gl', 'vulkan')}`,
     '--ignore-gpu-blocklist',
     '--autoplay-policy=no-user-gesture-required',
   ],

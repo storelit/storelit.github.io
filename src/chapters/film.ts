@@ -48,7 +48,8 @@ export async function film(
   scene.add(shade)
 
   const { monitor } = CREW
-  const screen = makeDevice('monitor', 16 / 9)
+  // Black, as the words of this set stand before its foot.
+  const screen = makeDevice('monitor', 16 / 9, '#1c1d20')
   screen.setRoom(room, 1.1)
   screen.stand({ yaw: monitor.yaw })
   screen.group.scale.setScalar(monitor.scale)

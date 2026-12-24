@@ -5,9 +5,9 @@ a word as its "I". Plain numbers only: x to the right, y up, and each corner wit
 import math
 
 W = 1.0
-# Height / width of the phone `android-round` around a capture of 1080 x 2400: see frontOf in packages/render/src/devices.ts.
-H = (1 - 0.032 * 2) / 0.45 + 0.032 * 2
-R = 0.135  # the phone's own corners
+# Height and corners of the phone `android-round`, whose width is 1: see `size` and `corner` in src/devices/shapes.ts.
+H = 152.7 / 71.9
+R = 13.0 / 71.9
 I = 0.05   # corners inside a cut
 G = 0.13   # width of a cut
 

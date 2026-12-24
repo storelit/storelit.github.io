@@ -63,7 +63,7 @@ const stores = await Promise.all(
     return { id: kit, made: names.length, files }
   }),
 )
-writeFileSync(`${site}src/stores.json`, `${JSON.stringify(stores, null, 1)}\n`)
+writeFileSync(`${site}src/stores.json`, `${JSON.stringify(stores, null, 2)}\n`)
 
 /* Mockups */
 for (const d of readdirSync(`${from}/mock`)) {

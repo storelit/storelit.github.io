@@ -1,8 +1,18 @@
 /** Works out what Blender needs: every device as triangles where it stands. Run by studio/make.mjs. */
+import { readFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
 import { buildSolid } from '../src/devices/solid'
 import * as THREE from 'three'
 import { frontOf } from '../src/devices/devices'
+import { loadModels } from '../src/devices/models'
+import { SHOWN } from '../src/devices/shown'
 import { type Device, sets } from './sets'
+
+await loadModels(
+  async (id) =>
+    new Uint8Array(gunzipSync(await readFile(new URL(`../public/models/${id}.pack`, import.meta.url)))).buffer,
+  SHOWN,
+)
 
 const rad = Math.PI / 180
 /** A device's real width is in tens of centimetres; here a phone is 1 wide. */
@@ -48,7 +58,8 @@ function trianglesOf(d: Device) {
   const screen: number[] = []
   const m = new THREE.Matrix4()
   group.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return
+    // What is never drawn only stands for a piece's room.
+    if (!(o instanceof THREE.Mesh) || !o.visible) return
     if ((o.material as THREE.Material).name === 'glass') return
     const into = screens.includes(o.material as THREE.Material) ? screen : body
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry
