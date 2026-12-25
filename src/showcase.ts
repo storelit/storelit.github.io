@@ -18,19 +18,25 @@ interface Item {
   name: string
   ground: string
   files: { file: string; w: number; h: number; size: string }[]
-  /** Seconds of a film. */
+  /** Of a mockup or a film. */
+  address?: string
+  open?: boolean
+  about?: string
+  /** Seconds of a film, and whether it tells something in words. */
   seconds?: number
-  /** How many screens of a product it shows, by kind. */
+  words?: boolean
   apple?: boolean
-  shows?: { phone?: number; tablet?: number; desktop?: number }
+  /** How many screens of a product it shows, by kind. */
+  shows?: Partial<Record<'phone' | 'cover' | 'inner' | 'tablet' | 'desktop', number>>
 }
+const KINDS: Record<string, string> = { cover: 'outer', monitor: 'desktop' }
 const needs = ({ shows }: Item) =>
   `${new Intl.ListFormat('en').format(
-    Object.entries(shows ?? {}).map(([kind, n]) => `${n} ${kind}`),
+    Object.entries(shows ?? {}).map(([kind, n]) => `${n} ${KINDS[kind] ?? kind}`),
   )} ${Object.values(shows ?? {}).at(-1) === 1 ? 'screen' : 'screens'}`
 const about = (item: Item) =>
   item.seconds
-    ? `${needs(item)}, ${item.seconds} s`
+    ? `${needs(item)}, ${Math.round(item.seconds)} s${item.words ? ', with words' : ''}`
     : item.shows
       ? `${needs(item)}, ${item.files.length} formats`
       : `${item.files.length} pictures`
@@ -50,7 +56,7 @@ const groups = [
   {
     id: 'cinematics',
     name: 'Films',
-    items: all.films.map((f): Item => ({ kit: 'cinematics', kitName: 'Films', ground: '#14110d', files: [], ...f })),
+    items: all.films.map((f): Item => ({ kit: 'cinematics', kitName: 'Films', ground: '#171614', files: [], ...f })),
   },
 ]
 // Films and mockups are what other tools do not have.
@@ -135,7 +141,7 @@ function card(item: Item) {
   words.append(make('h3', '', item.name), make('p', '', about(item)))
   const button = make('button', '', 'Copy prompt')
   button.type = 'button'
-  button.addEventListener('click', () => copy(button, promptFor(item.kit, item.id)))
+  button.addEventListener('click', () => copy(button, promptFor(item)))
   words.append(button)
   box.append(open, words)
   return box
@@ -192,9 +198,11 @@ function show(item: Item) {
   shown = item
   one('#view-name').textContent = item.name
   one('#view-kit').textContent = item.kitName
-  one('#prompt').textContent = promptFor(item.kit, item.id)
-  one('#line').textContent = commandFor(item.kit, item.id)
-  one('#view-note').textContent = item.shows ? `Shows ${needs(item)} of yours.` : item.apple ? `Shows ${APPLE}` : ''
+  one('#prompt').textContent = promptFor(item)
+  one('#line').textContent = commandFor(item)
+  one('#view-note').textContent = [item.about, item.shows && `Shows ${needs(item)} of yours.`, item.apple && `Shows ${APPLE}`]
+    .filter(Boolean)
+    .join(' ')
   pictures.replaceChildren(
     ...(item.kit === 'cinematics'
       ? [Object.assign(film(item), { controls: true, preload: 'auto', autoplay: !calm })]
@@ -221,10 +229,10 @@ one('#before').addEventListener('click', () => step(-1))
 one('#after').addEventListener('click', () => step(1))
 one('#close').addEventListener('click', () => view.close())
 one<HTMLButtonElement>('#copy-prompt').addEventListener('click', (e) =>
-  copy(e.currentTarget as HTMLButtonElement, promptFor(shown!.kit, shown!.id)),
+  copy(e.currentTarget as HTMLButtonElement, promptFor(shown!)),
 )
 one<HTMLButtonElement>('#copy-line').addEventListener('click', (e) =>
-  copy(e.currentTarget as HTMLButtonElement, commandFor(shown!.kit, shown!.id)),
+  copy(e.currentTarget as HTMLButtonElement, commandFor(shown!)),
 )
 view.addEventListener('keydown', (e) => {
   // On the pictures and on a film the arrows move those.

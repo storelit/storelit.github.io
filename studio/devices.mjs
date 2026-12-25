@@ -10,7 +10,7 @@ import { gzipSync } from 'node:zlib'
 const site = fileURLToPath(new URL('../', import.meta.url))
 const app = process.env.STORELIT_REPO ?? join(site, '../storelit')
 /** What the page shows, apart from browser windows. Each is fetched behind the loading bar. */
-const SHOWN = ['android-round', 'android-square', 'laptop', 'laptop-dark', 'monitor']
+const SHOWN = ['android-round', 'android-square', 'android-fold', 'laptop', 'laptop-dark', 'monitor']
 
 const read = (file) => readFileSync(join(app, 'packages', file), 'utf8')
 const write = (name, text) => writeFileSync(join(site, 'src/devices', `${name}.ts`), text)
@@ -27,10 +27,12 @@ rmSync(join(site, 'src/devices'), { recursive: true, force: true })
 mkdirSync(join(site, 'src/devices'), { recursive: true })
 write('kinds', `${read('schema/src/devices.ts')}\n/** How a device is turned, in degrees. All zero faces the viewer. */\nexport interface Pose {\n  yaw: number\n  pitch: number\n  spin: number\n}\n`)
 for (const name of ['shapes', 'whole', 'geometry']) write(name, read(`render/src/${name}.ts`))
+write('fold', change(read('render/src/fold.ts'), KINDS))
 write('devices', change(read('render/src/devices.ts'), KINDS))
 write(
   'models',
   change(read('render/src/models.ts'), [
+    ...KINDS,
     ['(read: (id: ModelId) => Promise<ArrayBuffer>)', '(read: (id: ModelId) => Promise<ArrayBuffer>, ids: readonly ModelId[] = MODEL_IDS)'],
     ['MODEL_IDS.filter(', 'ids.filter('],
   ]),
@@ -47,6 +49,8 @@ write(
     ["import { pixelReader } from './pixels'\n", ''],
     ["import { paintWhole, wholeOn } from './whole'", "import { wholeOn } from './whole'"],
     ['/** Distance of the eye, in lengths of the longer side. Closer exaggerates the perspective. */\nconst EYE = 3.1\nconst LARGEST = 4096\n', ''],
+    // How a picture of one is taken: the page has cameras of its own.
+    [solid.slice(solid.indexOf('/** Turns a built solid the way'), solid.indexOf('/**\n * Builds the thing with its screen')), ''],
     ['const KEPT = 16\n', ''],
   ]) + '\n',
 )

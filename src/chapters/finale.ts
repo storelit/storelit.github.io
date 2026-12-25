@@ -7,6 +7,7 @@ import { aim, track } from '../stage/camera'
 import { makeShade } from '../stage/cinecam'
 import { makeDevice } from '../stage/device'
 import { picture } from '../stage/pictures'
+import { surface } from '../stage/surfaces'
 import type { Chapter } from './types'
 
 const GAP = 0.12
@@ -65,21 +66,28 @@ export async function finale(
   captures: THREE.Texture[],
   tall: boolean,
 ): Promise<Chapter> {
-  const tiles = await picture(`${import.meta.env.BASE_URL}kits/tiles.webp`)
+  const [tiles, plaster] = await Promise.all([
+    picture(`${import.meta.env.BASE_URL}kits/tiles.webp`),
+    surface(renderer, 'plaster'),
+  ])
   const scene = new THREE.Scene()
   const { spots, seats, feet } = layout(tall)
 
-  // A backdrop that is lit in the middle, always as big as the picture.
+  // A limewashed wall that is lit in the middle, always as big as the picture.
+  const across = { value: 1 }
   const backdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
       depthTest: false,
       depthWrite: false,
+      uniforms: { wall: { value: plaster.map }, across },
       vertexShader: 'varying vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
-      fragmentShader: `varying vec2 vAt;
+      fragmentShader: `varying vec2 vAt; uniform sampler2D wall; uniform float across;
 void main() {
-  float d = length((vAt - vec2(0.0, 0.1)) * vec2(0.85, 0.75));
-  vec3 c = mix(vec3(1.0, 0.56, 0.035), vec3(0.91, 0.32, 0.012), smoothstep(0.1, 1.25, d));
+  float d = length((vAt - vec2(-0.25, 0.3)) * vec2(0.8, 0.75));
+  vec3 c = mix(vec3(0.72, 0.43, 0.13), vec3(0.45, 0.22, 0.05), smoothstep(0.1, 1.5, d));
+  vec2 at = vec2(vAt.x * across, vAt.y) * 0.32;
+  c *= 1.0 + (texture2D(wall, at).a - 0.5) * 0.16 + dot(texture2D(wall, at * 4.0).gb - 0.5, vec2(-1.0, 1.0)) * 0.3;
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   gl_FragColor = vec4(c + (n - 0.5) / 180.0, 1.0);
   #include <colorspace_fragment>
@@ -136,7 +144,9 @@ void main() {
   vec3 spin = (some.xyz - 0.5) * vec3(1.6, 2.6, 1.0) + vec3(0.0, time * 0.12 * (some.x - 0.5), 0.0);
   vec3 bend = vec3((some.x - 0.5) * 2.0, (some.y - 0.5) * 2.0, 2.0) * sin(k * 3.14159);
   mat3 r = turn(spin * (1.0 - k) + vec3(0.0, sin(k * 3.14159) * 3.0, 0.0));
-  vec2 size = mix(vec2(0.74, 1.31), cell, pow(k, 0.7));
+  // Only some fly from the beginning. The others come while the words are put together.
+  float early = step(fract(some.x * 7.13), 0.24);
+  vec2 size = mix(vec2(0.95, 1.68), cell, pow(k, 0.7)) * mix(smoothstep(0.1, 0.6, k), 1.0, early);
   vec3 p = r * vec3(position.xy * size, 0.0) + mix(from, goal, k) + bend;
   vec3 n = r * vec3(0.0, 0.0, 1.0);
   vLight = mix(0.72 + 0.34 * abs(dot(n, normalize(vec3(-0.35, 0.5, 0.85)))), 1.0, k);
@@ -162,8 +172,8 @@ void main() {
 
   const holder = new THREE.Group()
   const room = roomOf(renderer, holder, new THREE.Vector3(0, 1.4, 2), [
-    { at: [0, 0, -30], size: [120, 60], power: 0.9, color: '#ffb01e' },
-    { at: [0, 0, 30], size: [120, 60], power: 0.7, color: '#f08a12' },
+    { at: [0, 0, -30], size: [120, 60], power: 0.8, color: '#d29a45' },
+    { at: [0, 0, 30], size: [120, 60], power: 0.6, color: '#b9803a' },
     { at: [4.4, 2.4, 0.6], size: [1.2, 5], power: 8 },
     { at: [-4.4, 1, 0.4], size: [0.8, 5], power: 6 },
     { at: [0, 5, 1.6], size: [5, 1.6], power: 5 },
@@ -196,17 +206,18 @@ void main() {
     scene,
     camera,
     textures: [tiles],
-    back: new THREE.Color('#e8930f'),
+    back: new THREE.Color('#b8812f'),
     room,
     update(p, time, view) {
       uniforms.join.value = part(p, 0.26, 0.8)
       uniforms.fly.value = p * 1.25
+      across.value = view.aspect
       uniforms.time.value = view.still ? 0 : time
       const down = part(p, 0.68, 0.82)
       shades.forEach((s, i) => {
         s.value = (i < feet.length ? part(p, 0.66, 0.8) : part(p, 0.76, 0.84)) * 0.32
       })
-      second.stand({ x: b.x, y: b.y + (1 - easeOut(down)) * 8, z: 0.02, yaw: (1 - easeInOut(down)) * 300 })
+      second.stand({ x: b.x, y: b.y + (1 - easeOut(down)) * 8, z: 0.02, yaw: (1 - easeInOut(down)) * 180 })
       second.group.visible = down > 0
       aim(camera, path(p, view), view)
     },

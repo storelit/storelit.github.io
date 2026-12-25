@@ -50,6 +50,13 @@ const sizes = (): Plugin => ({
 const count = (which: (id: string) => boolean) =>
   showcase.kits.filter((k) => which(k.id)).reduce((n, k) => n + k.templates.length, 0)
 
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+/** A number in words, as it stands in a sentence. */
+const inWords = (n: number): string =>
+  n < 20 ? ONES[n]! : n < 100 ? TENS[Math.floor(n / 10) - 2]! + (n % 10 ? `-${ONES[n % 10]}` : '') : String(n)
+const first = (s: string) => s[0]!.toUpperCase() + s.slice(1)
+
 const page = (): Plugin => ({
   name: 'page',
   buildStart: licences,
@@ -63,6 +70,10 @@ const page = (): Plugin => ({
       .replaceAll('%STORES%', String(count((id) => id !== 'mockups')))
       .replaceAll('%MOCKUPS%', String(count((id) => id === 'mockups')))
       .replaceAll('%FILMS%', String(showcase.films.length))
+      .replaceAll('%MOCKUPS_IN_WORDS%', first(inWords(count((id) => id === 'mockups'))))
+      .replaceAll('%FILMS_IN_WORDS%', first(inWords(showcase.films.length)))
+      .replaceAll('%PROMOS_IN_WORDS%', first(inWords(showcase.films.filter((f) => 'words' in f && f.words).length)))
+      .replaceAll('%KITS_IN_WORDS%', first(inWords(showcase.kits.filter((k) => k.id !== 'mockups').length)))
       .replaceAll('%VERSION%', showcase.version)
       .replace('%ASK%', ASK),
 })
@@ -71,7 +82,7 @@ const page = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [page(), sizes()],
-  server: { host: '127.0.0.1', port: 4300, strictPort: true, watch: { ignored: ['**/studio/out/**'] } },
+  server: { host: '127.0.0.1', port: 4300, strictPort: true, watch: { ignored: ['**/studio/out/**', '**/public/gallery/**'] } },
   preview: { host: '127.0.0.1', port: 4301, strictPort: true },
   build: { rolldownOptions: { input: ['index.html', 'showcase.html'] }, target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
 })

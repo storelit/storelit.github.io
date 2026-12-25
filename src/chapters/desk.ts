@@ -17,50 +17,16 @@ const OUT: {
   wide: [number, number, number, number]
   tall: [number, number, number, number]
 }[] = [
-  { file: 'mockups/solo.webp', ratio: 16 / 9, wide: [0.1, 5.35, -1, 3], tall: [0.35, 6.5, -1, 2.6] },
-  {
-    file: 'stores/play-store-phone-01.webp',
-    ratio: 9 / 16,
-    wide: [-4.7, 3.75, 0.1, 1.25],
-    tall: [-1.75, 4.6, 0.1, 1.05],
-  },
-  {
-    file: 'stores/play-store-phone-02.webp',
-    ratio: 9 / 16,
-    wide: [-3.25, 4.5, -0.35, 1.25],
-    tall: [-0.6, 4.75, 0, 1.05],
-  },
-  {
-    file: 'stores/play-store-phone-03.webp',
-    ratio: 9 / 16,
-    wide: [3.35, 4.45, -0.35, 1.25],
-    tall: [0.55, 4.75, 0, 1.05],
-  },
-  { file: 'stores/play-store-phone-04.webp', ratio: 9 / 16, wide: [4.75, 3.7, 0.1, 1.25], tall: [1.7, 4.6, 0.1, 1.05] },
-  {
-    file: 'stores/play-store-feature-graphic.webp',
-    ratio: 1024 / 500,
-    wide: [-2.35, 6.45, -1.3, 2.2],
-    tall: [-1.15, 7.7, -1.2, 1.9],
-  },
-  { file: 'mockups/flat-lay.webp', ratio: 16 / 9, wide: [2.75, 6.4, -1.3, 2.3], tall: [1.15, 7.95, -1.4, 2] },
-  {
-    file: 'stores/play-store-phone-05.webp',
-    ratio: 9 / 16,
-    wide: [6.1, 5.3, -0.7, 1.25],
-    tall: [2.1, 6.4, -0.6, 0.95],
-  },
-  {
-    file: 'stores/play-store-icon-512.webp',
-    ratio: 1,
-    wide: [-5.95, 5.4, -0.6, 1.15],
-    tall: [-1.85, 6.35, -0.5, 0.95],
-  },
+  { file: 'mockups/leaf-shade.webp', ratio: 16 / 9, wide: [0.1, 5.5, -1, 3.6], tall: [0.1, 6.7, -1, 3.1] },
+  { file: 'stores/play-store-phone-01.webp', ratio: 9 / 16, wide: [-4.5, 3.9, 0.1, 1.45], tall: [-1.5, 4.45, 0.1, 1.15] },
+  { file: 'stores/play-store-phone-02.webp', ratio: 9 / 16, wide: [-2.85, 4.5, -0.35, 1.45], tall: [-0.1, 4.55, 0, 1.15] },
+  { file: 'stores/play-store-phone-03.webp', ratio: 9 / 16, wide: [3.05, 4.5, -0.35, 1.45], tall: [1.3, 4.45, 0.1, 1.15] },
+  { file: 'mockups/on-marble.webp', ratio: 16 / 9, wide: [5.35, 4.3, -0.4, 2.6], tall: [0.1, 8.5, -1.4, 2.6] },
 ]
 
 export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   const base = import.meta.env.BASE_URL
-  const [baked, ...made] = await Promise.all([loadBaked('desk', 0.45), ...OUT.map((o) => picture(base + o.file))])
+  const [baked, ...made] = await Promise.all([loadBaked(renderer, 'desk'), ...OUT.map((o) => picture(base + o.file))])
   const scene = new THREE.Scene()
   scene.add(baked.group)
   const set = sets.find((s) => s.id === 'desk')!
@@ -70,7 +36,8 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     { at: [-4.6, 1, 0.4], size: [0.7, 5], power: 5 },
     { at: [0, 5, 1.6], size: [5, 1.6], power: 5 },
   ])
-  baked.setRoom(room, 0.55)
+  baked.setRoom(room, 0.45)
+  baked.setLamp(8, 9, 8)
   const sun = new THREE.DirectionalLight('#fff0e0', 1.6)
   sun.position.set(6, 8, 6)
   scene.add(sun)
@@ -78,7 +45,7 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   const terminal = makeTerminal()
   const laptop = makeDevice('laptop-dark', 1.6)
   laptop.show(terminal.texture)
-  laptop.setRoom(room)
+  laptop.setRoom(room, 1)
   laptop.stand({ x: lap.x, y: lap.y, z: lap.z, yaw: lap.yaw, pitch: lap.pitch })
   scene.add(laptop.group)
   scene.updateMatrixWorld()
@@ -111,7 +78,7 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     { at: 0.5, shot: { yaw: -5, w: screenWide * 1.9, h: 6.2 }, tall: { yaw: -3 } },
     {
       at: 0.68,
-      shot: { x: 0, y: 3.7, z: 0, w: 14.4, h: 9.3, yaw: 4, pitch: 4, sy: 0.085 },
+      shot: { x: 0, y: 3.7, z: 0, w: 14.8, h: 9.6, yaw: 4, pitch: 4, sy: 0.115 },
       tall: { x: 0, y: 4.3, z: 0, w: 5.5, h: 12.6, yaw: 4, pitch: 4, sy: 0.14 },
     },
     { at: 0.88, shot: { yaw: -5 }, tall: { yaw: -4 } },
@@ -127,7 +94,7 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     scene,
     camera,
     textures: [...baked.textures, ...made],
-    back: new THREE.Color('#c4577f'),
+    back: new THREE.Color('#a39c90'),
     room,
     update(p, time, view) {
       const seated = part(p, 0.03, 0.07) * (1 - part(p, 0.88, 0.92))
@@ -147,8 +114,8 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
         )
         card.mesh.rotation.set(
           (1 - k) * -0.4,
-          (1 - k) * (i % 2 ? 2.4 : -2.4) - x * 0.045,
-          Math.sin(i * 2.3) * 0.05 * k + home * 0.4,
+          (1 - k) * (i % 2 ? 1 : -1) - x * 0.045,
+          Math.sin(i * 2.3) * 0.02 * k + home * 0.15,
         )
         card.mesh.scale.setScalar(mix(0.12, w, k))
       })

@@ -138,48 +138,66 @@ def shape(t):
     kind = t['kind']
     if kind == 'letter':
         wide, shapes = letters.outlines(t['char'])
-        return plate(shapes, t.get('deep', .5), .035, wide)
+        return plate(shapes, t.get('deep', .42), .014, wide)
     w, h, d = t['size']
     if kind == 'box':
         bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0))
         o = bpy.context.object
         o.data.transform(Matrix.Diagonal((w, d, h, 1)) @ Matrix.Translation((0, 0, .5)))
-        return bevelled(o, min(.045, min(w, h, d) * .2))
+        return bevelled(o, min(.014, min(w, h, d) * .2), 3)
     if kind == 'cylinder':
         bpy.ops.mesh.primitive_cylinder_add(vertices=112, radius=.5, depth=1, location=(0, 0, 0))
         o = bpy.context.object
         o.data.transform(Matrix.Diagonal((w, d, h, 1)) @ Matrix.Translation((0, 0, .5)))
-        return bevelled(o, min(.05, min(w, h, d) * .2))
-    if kind == 'sphere':
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=80, ring_count=40, radius=.5, location=(0, 0, 0))
-        o = bpy.context.object
-        o.data.transform(Matrix.Diagonal((w, d, h, 1)) @ Matrix.Translation((0, 0, .5)))
+        return bevelled(o, min(.014, min(w, h, d) * .2), 3)
+    if kind == 'cup':
+        # A plain cup with a handle, its wall turned round the upright axis.
+        r, thick = w / 2, w * .055
+        side = [(0, 0), (r * .62, 0), (r * .78, h * .05), (r * .95, h * .35), (r, h), (r - thick, h), (r * .95 - thick, h * .37), (r * .72, h * .1), (0, h * .08)]
+        n = 72
+        verts = [(math.cos(2 * math.pi * i / n) * q, math.sin(2 * math.pi * i / n) * q, z) for q, z in side for i in range(n)]
+        faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(side) - 1) for i in range(n)]
+        me = bpy.data.meshes.new('cup')
+        me.from_pydata(verts, [], faces)
+        o = linked(bpy.data.objects.new('cup', me))
+        bpy.ops.mesh.primitive_torus_add(major_radius=h * .27, minor_radius=w * .045, major_segments=40, minor_segments=14)
+        ear = bpy.context.object
+        ear.data.transform(Matrix.Translation((r * 1.02, 0, h * .54)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        only([o, ear])
+        bpy.ops.object.join()
         return o
-    if kind == 'arch':
-        # A doorway: a round top, and a round opening through it.
-        n = 40
-        r = w / 2
-        rise = h - r
-        leg = w * .27
-        ri = r - leg
-        outer = [(0, 0)] + [(r - math.cos(math.pi * i / n) * r, rise + math.sin(math.pi * i / n) * r) for i in range(n + 1)] + [(w, 0)]
-        inner = [(w - leg, 0)] + [(r + math.cos(math.pi * i / n) * ri, rise + math.sin(math.pi * i / n) * ri) for i in range(n + 1)] + [(leg, 0)]
-        return plate([outer + inner], d, .04, w)
-    if kind == 'ring':
-        n = 96
-        r = w / 2
-        ri = r * .62
-        ring = lambda q: [(r + math.cos(2 * math.pi * i / n) * q, r + math.sin(2 * math.pi * i / n) * q) for i in range(n)]
-        return plate([ring(r), ring(ri)], d, .04, w)
-    if kind == 'stairs':
-        n = 4
-        pts = [(0, 0), (w, 0), (w, h)]
-        for i in range(n - 1, 0, -1):
-            pts += [(w * i / n, h * (i + 1) / n), (w * i / n, h * i / n)]
-        pts += [(0, h / n)]
-        return plate([letters.rounded([(x, y, .02) for x, y in pts], 3)], d, .03, w)
-    if kind == 'wedge':
-        return plate([letters.rounded([(0, 0, .03), (w, 0, .03), (w, h, .03)], 3)], d, .03, w)
+    if kind == 'leaves':
+        # Twigs that hang into the light from above, flat and upright, their middle at the origin. Only seen as shadow.
+        chance = np.random.default_rng(7)
+        verts, faces = [], []
+
+        def leaf(x, y, turn, long):
+            wide = long * .17
+            n = 7
+            start = len(verts)
+            for i in range(n + 1):
+                k = i / n
+                out = math.sin(math.pi * k ** .8) * wide
+                for s in (-1, 1):
+                    u, v = k * long, s * out
+                    verts.append((x + u * math.cos(turn) - v * math.sin(turn), 0, y + u * math.sin(turn) + v * math.cos(turn)))
+            faces.extend((start + 2 * i, start + 2 * i + 1, start + 2 * i + 3, start + 2 * i + 2) for i in range(n))
+
+        for twig in range(7):
+            x, y = w * (twig / 6 - .5) + chance.uniform(-.3, .3), h * chance.uniform(.42, .6)
+            turn = math.radians(-78 + chance.uniform(-34, 34))
+            for i in range(int(h * chance.uniform(3.6, 5.6))):
+                step = .16
+                nx, ny = x + math.cos(turn) * step, y + math.sin(turn) * step
+                start = len(verts)
+                verts.extend([(x - .012, 0, y), (x + .012, 0, y), (nx + .012, 0, ny), (nx - .012, 0, ny)])
+                faces.append((start, start + 1, start + 2, start + 3))
+                x, y = nx, ny
+                turn += chance.uniform(-.13, .13)
+                leaf(x, y, turn + (1 if i % 2 else -1) * chance.uniform(.5, 1.05), chance.uniform(.42, .74))
+        me = bpy.data.meshes.new('leaves')
+        me.from_pydata(verts, [], faces)
+        return linked(bpy.data.objects.new('leaves', me))
     if kind == 'window':
         # A wall with panes cut out, to throw their light on the set.
         big = 14
@@ -235,10 +253,15 @@ for t in plan['things']:
     o = shape(t)
     o.name = t['id']
     at = t.get('at') or [t.get('x', 0), t.get('y', 0), t.get('z', 0)]
+    if t['kind'] == 'leaves':
+        lamp = next(l for l in plan['lamps'] if l['id'] == t['lamp'])
+        t['yaw'] = math.degrees(math.atan2(lamp['at'][0] - lamp['to'][0], lamp['at'][2] - lamp['to'][2]))
+        t['pitch'] = -math.degrees(math.atan2(lamp['at'][1] - lamp['to'][1], math.hypot(lamp['at'][0] - lamp['to'][0], lamp['at'][2] - lamp['to'][2])))
     turn = Matrix.Rotation(math.radians(t.get('yaw', 0)), 4, 'Z') @ Matrix.Rotation(math.radians(-t.get('pitch', 0)), 4, 'X') @ Matrix.Rotation(math.radians(-t.get('roll', 0)), 4, 'Y')
     o.data.transform(Matrix.Translation(b(at)) @ turn)
     o['letter'] = t['kind'] == 'letter'
     o['color'] = t['color']
+    o['made'] = t.get('made', 'plaster')
     o['at'] = at
     (unseen if t.get('unseen') else things).append(o)
 
@@ -557,7 +580,7 @@ for o in [] if ONLY else [ground, *things]:
     index = back.reshape(-1)[tri]
     wide = len(seen) > 65535
     entries.append({
-        'id': o.name, 'letter': bool(o.get('letter', False)), 'at': list(o['at']) if 'at' in o else [0, 0, 0],
+        'id': o.name, 'letter': bool(o.get('letter', False)), 'made': o['made'] if 'made' in o else plan['ground']['made'], 'at': list(o['at']) if 'at' in o else [0, 0, 0],
         'low': [round(float(x), 5) for x in low], 'span': [round(float(x), 5) for x in span],
         'count': len(seen), 'index': len(index), 'wide': wide,
         'position': push(np.concatenate([seen[:, :3], np.zeros((len(seen), 1), np.int64)], 1).astype(np.uint16)),

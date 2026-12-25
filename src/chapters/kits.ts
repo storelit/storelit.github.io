@@ -19,7 +19,7 @@ export function styleAt(p: number) {
 
 export async function kits(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   const set = sets.find((s) => s.id === 'kits')!
-  const baked = await loadBaked('kits')
+  const baked = await loadBaked(renderer, 'kits')
   const textures = [...baked.textures]
   const pictures: (THREE.Texture | undefined)[] = STYLES.map(() => undefined)
   const get = async (i: number) => {
@@ -32,7 +32,7 @@ export async function kits(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   const scene = new THREE.Scene()
   const back = new THREE.Color()
   scene.add(baked.group)
-  const word = [...baked.letters.map((l) => l.name), 'ball', 'drum', 'bead']
+  const word = baked.letters.map((l) => l.name)
   const wordPaint = baked.repaint(word)
   const wall = makeWall()
   scene.add(wall.mesh)
@@ -61,7 +61,8 @@ export async function kits(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     { at: [-4.4, 1, 0.5], size: [0.7, 5], power: 6 },
     { at: [0, 5, 2], size: [5, 1.6], power: 5 },
   ])
-  baked.setRoom(room, 0.55)
+  baked.setRoom(room, 0.45)
+  baked.setLamp(8, 9.5, 10)
   const lamp = new THREE.DirectionalLight('#ffffff', 1.3)
   lamp.position.set(5, 6, 5)
   scene.add(lamp)

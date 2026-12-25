@@ -22,20 +22,21 @@ export async function film(
   reel: HTMLVideoElement,
   poster: THREE.Texture,
 ): Promise<FilmChapter> {
-  const baked = await loadBaked('film', 0.5)
+  const baked = await loadBaked(renderer, 'film')
   const scene = new THREE.Scene()
   scene.add(baked.group)
   const set = sets.find((s) => s.id === 'film')!
   const seat = set.devices[0]!
   const room = roomOf(renderer, baked.group, new THREE.Vector3(0, 1.7, 3.4), [
-    { at: [4.4, 2.4, 0.6], size: [1, 5], power: 8, color: '#ffd9b4' },
-    { at: [-4.4, 1.4, -0.4], size: [0.8, 5], power: 7, color: '#ff9a6a' },
-    { at: [0, 5, 1.6], size: [5, 1.4], power: 4, color: '#ffe0c0' },
+    { at: [4.4, 2.4, 0.6], size: [1.4, 5], power: 10, color: '#f4f1ee' },
+    { at: [-4.4, 1.4, -0.4], size: [0.8, 5], power: 7, color: '#ffc29a' },
+    { at: [0, 5, 1.6], size: [5, 1.8], power: 7, color: '#eef0f4' },
   ])
-  baked.setRoom(room, 0.55)
+  baked.setRoom(room, 0.45)
+  baked.setLamp(3.5, 9.6, 6.5)
   const key = new THREE.DirectionalLight('#ffd9b4', 2.2)
   key.position.set(3.5, 8, 6)
-  const rim = new THREE.DirectionalLight('#ff7a4a', 1.6)
+  const rim = new THREE.DirectionalLight('#ffb489', 1.4)
   rim.position.set(-6, 4, -3)
   scene.add(key, rim)
 
@@ -125,7 +126,7 @@ export async function film(
     scene,
     camera,
     textures: baked.textures,
-    back: new THREE.Color('#2a0d10'),
+    back: new THREE.Color('#1c0c0c'),
     room,
     update(p, time, view) {
       const t = ready() ? shown : poster
@@ -135,7 +136,7 @@ export async function film(
       baked.mix({ full: seated, open: 1 - seated })
       const roll = easeInOut(part(p, 0.02, 0.5))
       const x = mix(3.4, -0.6, roll)
-      crew.roll(x, time * 0.5 + p * 8)
+      crew.roll(x)
       shade.position.x = x
       // It keeps the phone in its picture.
       crew.head.rotation.y = Math.atan2(-(seat.x! - x), CREW.rail - seat.z!)

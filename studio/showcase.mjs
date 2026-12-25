@@ -1,15 +1,15 @@
-// Every template and film for the showcase page: drawn by the released app from its three sample apps.
-// Needs the app's repository beside this one, ffmpeg and ImageMagick. Takes about 3 minutes, and before that
-// showcase-films.mjs has to draw the films.
+// Every template and film for the showcase page, drawn by the app from its three sample apps. Also keeps what the front
+// page shows of them (studio/front.mjs). Needs the app's repository beside this one, ffmpeg and ImageMagick. Takes about
+// 15 minutes, most of it for the light of the realistic mockups. Before that showcase-films.mjs has to draw the films.
 // Run: node studio/showcase.mjs [kit...]
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { VERSION, inHome, install, run, samples, site, work } from './showcase-app.mjs'
+import { front, isKept } from './front.mjs'
+import { PROJECT_NAMES, VERSION, inHome, install, presets, project, run, site, unfolded, work } from './showcase-app.mjs'
 
 const home = join(work, 'home')
 const out = join(site, 'public/gallery')
 const storelit = inHome(home)
-const sample = (id) => JSON.parse(readFileSync(join(samples, id, 'sample.json'), 'utf8'))
 
 /** Which sample app fills which kit. */
 const KITS = {
@@ -30,31 +30,11 @@ const KITS = {
 const LANES = [
   ['app-store'],
   ['play-store', 'chrome-web-store', 'firefox-addons', 'mac-app-store'],
-  ['microsoft-store', 'snap-store', 'edge-addons', 'product-hunt', 'gumroad', 'link-previews', 'mockups'],
+  ['microsoft-store', 'snap-store', 'edge-addons', 'product-hunt', 'gumroad', 'link-previews'],
+  ['mockups'],
 ]
 /** Tiny files, and a second size of the same pictures. */
 const LEFT_OUT = /^(icon|logo|tile-300|iphone-medium)/
-
-async function prepare() {
-  await install()
-  rmSync(join(home, 'Storelit'), { recursive: true, force: true })
-  const make = async (name, id, types, files, words = true) => {
-    const s = sample(id)
-    await storelit('create', name, ...types.flatMap((t) => ['--type', t]), '--tagline', s.tagline)
-    await storelit('add', name, ...files.map(([from, f]) => join(samples, from, f)))
-    const captures = {}
-    for (const kind of ['phone', 'tablet', 'desktop'])
-      s.files.filter((f) => f.startsWith(kind)).forEach((f, i) => (captures[f] = s.texts[i]))
-    await storelit('set', name, JSON.stringify({ brand: s.brand, ...(words ? { captures } : {}) }))
-  }
-  const all = (id) => sample(id).files.map((f) => [id, f])
-  await make('Loam', 'loam', ['android'], all('loam'))
-  await make('Halfpace', 'halfpace', ['ios'], all('halfpace'))
-  await make('Penmark', 'penmark', ['chrome-extension', 'firefox-addon', 'web', 'desktop'], all('penmark'))
-  // Every kind of screen, for the mockups. One logo only.
-  const more = [...all('penmark'), ...all('halfpace')].filter(([, f]) => /^(desktop|tablet)/.test(f))
-  await make('Studio', 'loam', ['android', 'web'], [...all('loam'), ...more], false)
-}
 
 const size = async (file) => (await run('identify', ['-format', '%w %h', file])).stdout.split(' ').map(Number)
 const small = async (from, to, box, quality = 78) => {
@@ -86,63 +66,88 @@ async function cover(files, to) {
   await run('magick', [...args, '-quality', '82', '-define', 'webp:method=6', to])
 }
 
-/** How many screens of each kind something shows, from slots like phone.1. */
-const screens = (slots) => {
+/** How many screens of each kind something shows, from lines like "phone: google-pixel shows phone.1". */
+const screens = (devices) => {
   const kinds = {}
-  for (const s of new Set(slots)) kinds[s.split('.')[0]] = (kinds[s.split('.')[0]] ?? 0) + 1
+  for (const d of new Set(devices.map((d) => d.split(' ').pop()))) kinds[d.split('.')[0]] = (kinds[d.split('.')[0]] ?? 0) + 1
   return kinds
 }
+const APPLE = /iphone|ipad|macbook|imac|apple/
+const colour = (t, n) => t.colours?.match(new RegExp(`${n} (#\\w+)`))?.[1]
+/** Small copies of the exported files, in the order in which they are shown. */
+const shrink = (from, names, to) =>
+  Promise.all(
+    names.map(async (f) => {
+      const path = join(from, f)
+      const real = await size(path)
+      const file = `${f.split('/').pop().replace('.png', '')}.webp`
+      const [w, h] = await small(path, join(to, file), real[0] > real[1] ? '1080x' : 'x800')
+      return { file, path, size: real, w, h }
+    }),
+  )
+const listed = (files) => files.map(({ file, w, h, size: [rw, rh] }) => ({ file, w, h, size: `${rw} × ${rh}` }))
 
 const NAMES = {}
 async function kit(id) {
   const project = KITS[id]
   const list = JSON.parse(await storelit('list', 'templates', id, '--json'))
   const templates = []
+  rmSync(join(out, id), { recursive: true, force: true })
   for (const t of list) {
     const from = join(home, 'Storelit', project, 'exports', id)
     rmSync(from, { recursive: true, force: true })
     await storelit('export', project, id, '--template', t.id)
+    if (isKept(id, t.id)) cpSync(from, join(front, 'kits', id, t.id), { recursive: true })
     const to = join(out, id, t.id)
-    rmSync(to, { recursive: true, force: true })
     mkdirSync(to, { recursive: true })
     // Screens first, then what surrounds them.
     const names = readdirSync(from, { recursive: true })
       .filter((f) => f.endsWith('.png') && !LEFT_OUT.test(f.split('/').pop()))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-    const files = await Promise.all(
-      names.map(async (f) => {
-        const path = join(from, f)
-        const real = await size(path)
-        const file = `${f.split('/').pop().replace('.png', '')}.webp`
-        const [w, h] = await small(path, join(to, file), real[0] > real[1] ? '1080x' : 'x800')
-        return { file, path, size: real, w, h }
-      }),
-    )
+    const files = await shrink(from, names, to)
     const same = files.filter((f) => Math.abs(f.size[0] / f.size[1] - files[0].size[0] / files[0].size[1]) < 0.01)
-    if (id === 'mockups') await small(files[0].path, join(to, 'cover.webp'), '960x', 82)
-    else await cover(same, join(to, 'cover.webp'))
-    // Mockups differ in what they show. Everything else shows whatever its product has.
-    const shows =
-      id === 'mockups' &&
-      screens(
-        JSON.stringify(JSON.parse(await storelit('template', 'show', id, t.id, '--json')).artifacts.wide).match(
-          /(phone|tablet|desktop)\.\d/g,
-        ),
-      )
+    await cover(same, join(to, 'cover.webp'))
     // Apple's guidelines get a note where its devices are shown.
-    const apple = / on (iphone|ipad|macbook|imac|mac)/.test(await storelit('check', project, id, '--template', t.id))
-    const colour = (n) => t.colours.match(new RegExp(`${n} (#\\w+)`))?.[1]
-    templates.push({
-      id: t.id,
-      name: t.name,
-      ground: colour('ground'),
-      ...(shows && { shows }),
-      ...(apple && { apple }),
-      files: files.map(({ file, w, h, size: [rw, rh] }) => ({ file, w, h, size: `${rw} × ${rh}` })),
-    })
+    const apple = / on (iphone|ipad|macbook|imac|mac|apple)/.test(await storelit('check', project, id, '--template', t.id))
+    templates.push({ id: t.id, name: t.name, ground: colour(t, 'ground'), ...(apple && { apple }), files: listed(files) })
   }
   console.log(`${id}: ${templates.length} templates, ${templates.reduce((n, t) => n + t.files.length, 0)} pictures`)
   return { id, name: NAMES[id] ?? id, templates }
+}
+
+/** One picture of each, in every format. Folding phones are shown open. */
+async function mockups() {
+  const templates = []
+  rmSync(join(out, 'mockups'), { recursive: true, force: true })
+  for (const m of await presets(storelit, 'mockups')) {
+    const name = m.address.split('/').pop()
+    const from = join(home, 'Storelit/Studio/exports', ...m.address.split('/').slice(0, 2))
+    rmSync(from, { recursive: true, force: true })
+    await unfolded(storelit, 'Studio', m)
+    await storelit('export', 'Studio', m.address, ...(m.kind === 'realistic' ? ['--resolution', '1440p'] : []))
+    const to = join(out, 'mockups', m.id)
+    mkdirSync(to, { recursive: true })
+    const names = readdirSync(from).filter((f) => f.endsWith('.png')).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    const files = await shrink(from, names, to)
+    await small(files[0].path, join(to, 'cover.webp'), '960x', 82)
+    mkdirSync(join(front, 'mockups'), { recursive: true })
+    await small(files[0].path, join(front, 'mockups', `${name}${m.kind === 'realistic' ? '' : '-simple'}.webp`), '1400x', 84)
+    // A simple one with several devices tells them only one by one.
+    const devices = m.devices ?? JSON.parse(await storelit('show', 'Studio', m.address, '--json')).devices ?? []
+    templates.push({
+      id: m.id,
+      address: m.address,
+      name: m.name,
+      ground: colour(m, 'ground') ?? '#14110d',
+      kind: m.kind,
+      ...(m.about && { about: m.about }),
+      ...(m.layout && { open: true }),
+      ...(devices.length && Array.isArray(devices) && { shows: screens(devices) }),
+      files: listed(files),
+    })
+  }
+  console.log(`mockups: ${templates.length}`)
+  return { id: 'mockups', name: 'Mockups', templates }
 }
 const rank = (f) => {
   const at = ['iphone', 'phone', 'mac', 'desktop', 'screenshot', 'gallery', 'cover', '-wide', 'github', 'link-'].findIndex((k) =>
@@ -154,41 +159,50 @@ const rank = (f) => {
 /** Drawn before by showcase-films.mjs, since they take long. */
 async function films() {
   const to = join(out, 'cinematics')
+  rmSync(to, { recursive: true, force: true })
   mkdirSync(to, { recursive: true })
-  const list = JSON.parse(await storelit('list', 'films', '--json'))
+  const list = await presets(storelit, 'cinematics')
   const missing = list.filter((f) => !existsSync(join(work, 'films', `${f.id}-wide.mp4`))).map((f) => f.id)
   if (missing.length) throw new Error(`Not drawn yet: ${missing.join(', ')}. Run node studio/showcase-films.mjs first.`)
-  await Promise.all(
+  const made = await Promise.all(
     list.map(async (f) => {
       const from = join(work, 'films', `${f.id}-wide.mp4`)
+      // A film with words is as long as what it has to say.
+      const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', from])
+      const seconds = Math.round(Number(stdout) * 10) / 10
       const video = ['-vf', 'scale=1120:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p']
       await run('ffmpeg', ['-v', 'error', '-y', '-i', from, '-an', ...video, '-movflags', '+faststart', `${to}/${f.id}.mp4`])
-      // The last shot shows all of it.
+      // The last shot shows all of it. One with words ends on the logo, and is best near its beginning.
+      const words = f.kind.startsWith('promo')
       const still = join(work, `${f.id}.png`)
-      await run('ffmpeg', ['-v', 'error', '-y', '-ss', String(f.seconds * 0.92), '-i', from, '-frames:v', '1', still])
+      await run('ffmpeg', ['-v', 'error', '-y', '-ss', String(words ? AT[f.id] ?? 6 : seconds * 0.92), '-i', from, '-frames:v', '1', still])
       await small(still, `${to}/${f.id}.webp`, '960x', 82)
+      return { id: f.id, address: f.address, name: f.name, seconds, words, ...(f.about && { about: f.about }), ...(f.layout && { open: true }), shows: screens(f.devices) }
     }),
   )
-  console.log(`cinematics: ${list.length} films`)
-  return list.map((f) => ({ id: f.id, name: f.name, seconds: f.seconds, shows: screens(f.devices.map((d) => d.split(' ').pop())) }))
+  console.log(`cinematics: ${made.length} films`)
+  return made
 }
+/** Where a film with words is best seen, in seconds. */
+const AT = {}
 
 const wanted = process.argv.slice(2)
 const file = join(site, 'src/showcase.json')
 const old = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { kits: [], films: [] }
-await prepare()
+await install()
+for (const name of PROJECT_NAMES) await project(storelit, home, name)
 for (const line of (await storelit('list', 'kits')).split('\n')) {
   const [id, name] = line.split(/\s{2,}/)
   if (id && KITS[id]) NAMES[id] = name
 }
-NAMES.mockups = 'Mockups'
 const made = new Map(old.kits.map((k) => [k.id, k]))
-const reel = !wanted.length || wanted.includes('cinematics') ? films() : old.films
+const reel = !wanted.length || wanted.includes('cinematics') ? await films() : old.films
 await Promise.all(
   LANES.map(async (lane) => {
-    for (const id of lane) if (!wanted.length || wanted.includes(id)) made.set(id, await kit(id))
+    for (const id of lane)
+      if (!wanted.length || wanted.includes(id)) made.set(id, await (id === 'mockups' ? mockups() : kit(id)))
   }),
 )
 const kits = Object.keys(KITS).flatMap((id) => made.get(id) ?? [])
-writeFileSync(file, `${JSON.stringify({ version: VERSION, kits, films: await reel })}\n`)
+writeFileSync(file, `${JSON.stringify({ version: VERSION, kits, films: reel })}\n`)
 console.log('done')

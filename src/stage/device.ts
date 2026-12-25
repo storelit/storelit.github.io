@@ -1,6 +1,6 @@
 /** The product's own devices, as they stand in its films, for the page's sets. */
-import { buildSolid } from '../devices/solid'
-import { type DeviceId, screenOf } from '../devices/kinds'
+import { buildSolid, switched } from '../devices/solid'
+import { type DeviceId, foldingOf, screenOf, sideAt } from '../devices/kinds'
 import { loadModels } from '../devices/models'
 import { SHOWN } from '../devices/shown'
 import * as THREE from 'three'
@@ -21,6 +21,10 @@ export interface Device {
   setRoom(room: THREE.Texture, shine?: number): void
   /** 1 is a lit screen, 0 a dark one. */
   glow(value: number): void
+  /** Opens a folding phone, from 0 (shut) to 180 (flat). Past 90 its inner screen is on. */
+  fold(angle: number): void
+  /** What a folding phone has on its inner screen. */
+  showInner(texture: THREE.Texture): void
   /** Stands it at a place, on its lowest point, turned as in the films. */
   stand(place: { x?: number; y?: number; z?: number; yaw?: number; pitch?: number; spin?: number }): void
   screen: THREE.Mesh
@@ -46,7 +50,9 @@ const blank = new THREE.Texture()
 export function makeDevice(id: DeviceId, aspect: number, body?: string): Device {
   const front = frontOf(id, aspect)
   const k = 1000 / front.w
+  const folds = foldingOf(id) !== undefined
   const screen = new THREE.MeshBasicMaterial({ color: '#0b0c0e', toneMapped: false })
+  const inner = new THREE.MeshBasicMaterial({ color: '#0b0c0e', toneMapped: false })
   const parts = buildSolid(
     {
       kind: id,
@@ -60,11 +66,13 @@ export function makeDevice(id: DeviceId, aspect: number, body?: string): Device 
       body: body ?? front.body,
       dots: '#b9b7c2',
       whole: true,
+      ...(folds && { fold: 0, swings: true, bends: true }),
     },
     blank,
-    () => screen,
+    (_, side) => (side === 'inner' ? inner : screen),
   )
-  whole(parts.screen, id, aspect)
+  const plate = parts.screens[0]!.plate
+  if (!folds) whole(plate, id, aspect)
   const scale = PER_PHONE / k
   parts.device.scale.setScalar(scale)
   const group = new THREE.Group()
@@ -75,20 +83,28 @@ export function makeDevice(id: DeviceId, aspect: number, body?: string): Device 
     const m = o.material as THREE.Material
     if (m instanceof THREE.MeshStandardMaterial && !lit.has(m)) lit.set(m, m.envMapIntensity)
   })
-  const hull = parts.hull.map((p) => p.multiplyScalar(scale))
   const p = new THREE.Vector3()
+  let angle = 0
   const own = new THREE.Color(1, 1, 1)
+  const put = (on: THREE.MeshBasicMaterial, texture: THREE.Texture) => {
+    if (on.map === texture) return
+    const first = !on.map
+    on.map = texture
+    on.color.copy(own)
+    if (first) on.needsUpdate = true
+  }
   return {
     group,
     width: front.w * PER_PHONE,
     height: front.h * PER_PHONE,
-    screen: parts.screen,
-    show(texture) {
-      if (screen.map === texture) return
-      const first = !screen.map
-      screen.map = texture
-      screen.color.copy(own)
-      if (first) screen.needsUpdate = true
+    screen: plate,
+    show: (texture) => put(screen, texture),
+    showInner: (texture) => put(inner, texture),
+    fold(to) {
+      if (!folds || Math.abs(to - angle) < 0.02) return
+      angle = to
+      parts.bend!(to, 0)
+      for (const s of parts.screens) switched(s, s.side === sideAt(to))
     },
     setRoom(room, shine = 1.5) {
       for (const [m, strength] of lit) {
@@ -105,7 +121,7 @@ export function makeDevice(id: DeviceId, aspect: number, body?: string): Device 
       group.position.set(0, 0, 0)
       group.updateMatrix()
       let low = Number.POSITIVE_INFINITY
-      for (const h of hull) low = Math.min(low, p.copy(h).applyMatrix4(group.matrix).y)
+      for (const h of parts.hull) low = Math.min(low, p.copy(h).multiplyScalar(scale).applyMatrix4(group.matrix).y)
       group.position.set(x, y - low, z)
     },
   }

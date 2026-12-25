@@ -8,15 +8,14 @@ const LINES: Line[] = [
   { say: 'Made Loam · android' },
   { ask: 'storelit add Loam ./captures' },
   { say: 'Added logo.png (logo, 512×512)' },
-  { say: 'Added phone-1-today.png (screenshot, 1080×2400)' },
-  { say: 'Added phone-2-plants.png (screenshot, 1080×2400)' },
-  { say: 'Added phone-3-detail.png (screenshot, 1080×2400)' },
+  { say: 'Added phone-1-today.png (screenshot, 1080×2400, for google-pixel)' },
+  { say: 'Added phone-2-plants.png (screenshot, 1080×2400, for google-pixel)' },
+  { say: 'Added phone-3-detail.png (screenshot, 1080×2400, for google-pixel)' },
   { say: 'Logo: logo.png · colours #2f6b4a #e9b949', strong: true },
-  { ask: 'storelit export Loam play-store mockups' },
-  { say: 'Exporting play-store…' },
-  { say: 'Exporting mockups…' },
-  { say: 'play-store: 10 files', strong: true },
-  { say: 'mockups: 3 files', strong: true },
+  { ask: 'storelit export Loam play-store' },
+  { say: 'play-store: 5 files', strong: true },
+  { ask: 'storelit export Loam mockups/google-pixel/leaf-shade' },
+  { say: 'mockups: 3 files, traced light', strong: true },
 ]
 
 export function makeTerminal() {
@@ -56,20 +55,20 @@ export function makeTerminal() {
       drawn = key
       c.fillStyle = '#15161b'
       c.fillRect(0, 0, 1280, 800)
-      c.font = '500 33px "JetBrains Mono Variable", monospace'
+      c.font = '500 29px "JetBrains Mono Variable", monospace'
       c.textBaseline = 'top'
       const shown = rows.slice(-14)
       shown.forEach((r, i) => {
-        const y = 40 + i * 52
+        const y = 44 + i * 52
         if (r.kind === 'ask') {
-          c.fillStyle = '#ff8fb8'
+          c.fillStyle = '#d8a24a'
           c.fillText('$', 46, y)
-          c.fillStyle = '#fff0dc'
-          c.fillText(r.text, 88, y)
-          if (i === shown.length - 1 && blink) c.fillRect(90 + c.measureText(r.text).width, y - 2, 17, 38)
+          c.fillStyle = '#f6f2ea'
+          c.fillText(r.text, 82, y)
+          if (i === shown.length - 1 && blink) c.fillRect(84 + c.measureText(r.text).width, y - 3, 15, 35)
         } else {
-          c.fillStyle = r.kind === 'strong' ? '#ffbe0b' : '#a8a196'
-          c.fillText(r.text, 88, y)
+          c.fillStyle = r.kind === 'strong' ? '#e2b45c' : '#a19e97'
+          c.fillText(r.text, 82, y)
         }
       })
       texture.needsUpdate = true

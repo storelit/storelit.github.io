@@ -1,4 +1,4 @@
-/** How one set takes the place of another: flat shapes in front of the camera, in the page's own colours. */
+/** How one set takes the place of another: flat shapes in front of the camera, with bands of colour along their edges where colours are given. */
 import * as THREE from 'three'
 import { clamp, easeInOut, part } from '../maths'
 import type { View } from './camera'
@@ -104,42 +104,6 @@ export function sweep(colors: readonly string[], lean = 0.35, turn: 1 | -1 = 1):
       strips.forEach((s, i) => {
         set(s, edge(i + 1), edge(i), slant)
       })
-    },
-  }
-}
-
-/** Upright slats that turn over one after another, like the wall of pictures. */
-export function slats(color: string, count = 9): Wipe {
-  const mask = flat()
-  const over = flat()
-  const shown = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(1, 2),
-    new THREE.MeshBasicMaterial({ depthTest: false }),
-    count,
-  )
-  const edges = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 2), paper(color).m, count)
-  shown.frustumCulled = false
-  edges.frustumCulled = false
-  mask.scene.add(shown)
-  over.scene.add(edges)
-  const m = new THREE.Matrix4()
-  return {
-    mask,
-    over,
-    shape(t) {
-      const w = 2 / count
-      for (let i = 0; i < count; i++) {
-        const k = easeInOut(part(t, (i / count) * 0.5, (i / count) * 0.5 + 0.5))
-        const lead = easeInOut(part(t, (i / count) * 0.5 - 0.02, (i / count) * 0.5 + 0.4))
-        const left = -1 + i * w
-        shown.setMatrixAt(i, m.makeScale(Math.max(1e-5, k * w), 1, 1).setPosition(left + (k * w) / 2, 0, 0))
-        edges.setMatrixAt(
-          i,
-          m.makeScale(Math.max(1e-5, (lead - k) * w), 1, 1).setPosition(left + ((lead + k) * w) / 2, 0, 0),
-        )
-      }
-      shown.instanceMatrix.needsUpdate = true
-      edges.instanceMatrix.needsUpdate = true
     },
   }
 }

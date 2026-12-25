@@ -117,9 +117,9 @@ function shown(img: HTMLImageElement) {
 function wanted(screen: { tall: boolean; phone: boolean }, sets: readonly string[]) {
   const format = screen.tall ? 'tall' : 'wide'
   const otherShip = screen.tall ? /sets\/ship(\.|-(?!tall))/ : /sets\/ship-tall/
-  const films = [`films/hero-${format}.mp4`, `films/hero-traced-${format}.webp`, 'films/hero-traced-wide.webp']
+  const films = [`films/story-${format}.mp4`, `films/story-${format}.webp`, 'films/story-wide.webp']
   const rank = (f: string) => {
-    if (/(captures|models)\//.test(f)) return -1
+    if (/(captures|models|surfaces)\//.test(f)) return -1
     const n = sets.findIndex((s) => f.includes(`${s}-`) || f.includes(`${s}.`) || f.includes(`${s}/`))
     return n < 0 ? sets.length : n
   }
@@ -127,7 +127,7 @@ function wanted(screen: { tall: boolean; phone: boolean }, sets: readonly string
     .filter((f) => {
       if (otherShip.test(f)) return false
       if (screen.phone ? `small/${f}` in sizes : f.startsWith('small/')) return false
-      return /^(small\/)?(sets|kits|captures|models)\//.test(f) || films.includes(f)
+      return /^(small\/)?(sets|kits|captures|models|surfaces)\//.test(f) || films.includes(f)
     })
     .sort((a, b) => rank(a) - rank(b))
 }

@@ -1,4 +1,5 @@
 /** The parts of the page that are ordinary page: the shelf of store files and the rows of mockups. */
+import front from './front.json'
 import { mix } from './maths'
 import stores from './stores.json'
 
@@ -59,16 +60,11 @@ export function fillShelf(shelf: HTMLElement) {
   }
 }
 
-const MOCKUPS = [
-  ['solo', 'every-screen', 'duo', 'window'],
-  ['laptop-phone', 'flat-lay', 'tablet', 'monitor'],
-  ['two-windows', 'tablet-phone', 'lineup', 'laptop'],
-]
 export function fillRows(rows: HTMLElement[]) {
   rows.forEach((row, i) => {
     // Three times over, so that a row never ends on a wide screen.
     for (let n = 0; n < 3; n++)
-      for (const id of MOCKUPS[i]!) {
+      for (const id of front.mockups[i]!) {
         const img = make('img')
         Object.assign(img, {
           src: `${base}mockups/${id}.webp`,
@@ -81,20 +77,19 @@ export function fillRows(rows: HTMLElement[]) {
   })
 }
 export function moveRows(rows: HTMLElement[], p: number) {
-  rows.forEach((row, i) => {
+  rows.forEach((row) => {
     const step = (row.scrollWidth - innerWidth) * 0.5
-    const k = Number(row.dataset.row) > 0 ? mix(0.15, 0.62 + i * 0.06, p) : mix(0.95, 0.4, p)
+    const k = Number(row.dataset.row) > 0 ? mix(0.15, 0.5, p) : mix(0.85, 0.5, p)
     row.style.transform = `translate3d(${(-step * k).toFixed(1)}px, 0, 0)`
   })
 }
 
-const FILMS = ['Hero', 'Turntable', 'Glide', 'Trio', 'Steps', 'Desk', 'Windows', 'Studio', 'Tablet', 'Pair', 'Family']
 export function fillFilms(list: HTMLElement) {
-  for (const name of FILMS) {
+  for (const [id, name] of front.films) {
     const li = make('li')
     const img = make('img')
     Object.assign(img, {
-      src: `${base}films/${name.toLowerCase()}-${name === 'Hero' || name === 'Steps' ? 'small' : 'traced-wide'}.webp`,
+      src: `${base}films/${id}.webp`,
       alt: '',
       loading: 'lazy',
       // Small, and must be there with its frame.

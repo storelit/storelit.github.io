@@ -10,7 +10,7 @@ import type { Chapter } from './types'
 export const LAMPS = { glow: [0, 0.04], left: [0.13, 0.22], right: [0.25, 0.34], key: [0.38, 0.5] } as const
 
 export async function light(renderer: THREE.WebGLRenderer): Promise<Chapter> {
-  const baked = await loadBaked('light', 0.36)
+  const baked = await loadBaked(renderer, 'light')
   const scene = new THREE.Scene()
   scene.add(baked.group)
   const seat = sets.find((s) => s.id === 'light')!.devices[0]!
@@ -24,13 +24,13 @@ export async function light(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     at: [-4.6, 1.6, -0.4] as [number, number, number],
     size: [0.9, 5] as [number, number],
     power: 11,
-    color: '#ff8a4c',
+    color: '#ffae78',
   }
   const right = {
     at: [4.6, 1.6, -0.6] as [number, number, number],
     size: [0.9, 5] as [number, number],
     power: 11,
-    color: '#6f9bff',
+    color: '#9db9ff',
   }
   const top = {
     at: [-1, 5, 1.8] as [number, number, number],
@@ -48,12 +48,13 @@ export async function light(renderer: THREE.WebGLRenderer): Promise<Chapter> {
   baked.setRoom(rooms[3]!, 0.5)
   const sun = new THREE.DirectionalLight('#fff2e2', 0)
   sun.position.set(-4, 7, 6)
-  const warm = new THREE.DirectionalLight('#ff8a4c', 0)
+  const warm = new THREE.DirectionalLight('#ffae78', 0)
   warm.position.set(-6, 3, -1.5)
-  const cold = new THREE.DirectionalLight('#6f9bff', 0)
+  const cold = new THREE.DirectionalLight('#9db9ff', 0)
   cold.position.set(6, 3, -1.8)
   scene.add(sun, warm, cold)
 
+  const lamp = new THREE.Vector3()
   const path = track([
     {
       at: 0,
@@ -88,6 +89,12 @@ export async function light(renderer: THREE.WebGLRenderer): Promise<Chapter> {
       warm.intensity = l * 2.4 * dim
       cold.intensity = r * 2.4 * dim
       sun.intensity = k * 1.6
+      // The grain follows the brightest one.
+      lamp.set(-6.4 * l + 6.4 * r, 2.3 * Math.max(l, r), -1.7 * Math.max(l, r)).multiplyScalar(1 - k)
+      lamp.x += -4.5 * k
+      lamp.y += 8 * k + 0.01
+      lamp.z += 8 * k
+      baked.setLamp(lamp.x, lamp.y, lamp.z)
       chapter.room = rooms[k > 0.3 ? 3 : r > 0.3 ? 2 : l > 0.3 ? 1 : 0]!
       aim(camera, path(p, view), view)
     },

@@ -1,9 +1,7 @@
-/** Colours of the set for each style, from the style's own theme in the app's packages/templates/data/play-store. */
+/** Colours of the set for each style: those of the style's own theme in the app, as pigments in plaster. */
 export const STYLES = [
-  { id: 'press', name: 'Press', ground: '#d93d16', word: '#f2eee4', frame: '#15130f' },
-  { id: 'signal', name: 'Signal', ground: '#c5ee3a', word: '#10201b', frame: '#0e1211' },
-  { id: 'horizon', name: 'Horizon', ground: '#2c3468', word: '#f6c26b', frame: '#151c3a' },
-  { id: 'toybox', name: 'Toybox', ground: '#7cc7f5', word: '#ffd23e', frame: '#17130f' },
-  { id: 'arcade', name: 'Arcade', ground: '#e7d2c3', word: '#ad6446', frame: '#3a2622' },
-  { id: 'cutout', name: 'Cutout', ground: '#3f7f5b', word: '#f7e8d0', frame: '#25362b' },
+  { id: 'press', name: 'Press', ground: '#b8431f', word: '#eae4d8', frame: '#1a1713' },
+  { id: 'horizon', name: 'Horizon', ground: '#2f3a68', word: '#e3b66c', frame: '#171d36' },
+  { id: 'arcade', name: 'Arcade', ground: '#ddcabb', word: '#a5644a', frame: '#3a2622' },
+  { id: 'cutout', name: 'Cutout', ground: '#3f7258', word: '#efe3cf', frame: '#25362b' },
 ] as const

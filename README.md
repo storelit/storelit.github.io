@@ -29,6 +29,10 @@ change, and then bake the light, export the pictures and take the posters anew.
 **Letters** are our own, cut from the outline of the phone (`studio/letters.py`), so that a phone fits as the "I". When the
 phone's shape changes, change `H` and `R` there and run `python3 studio/outlines.py`.
 
+**Surfaces** are the app's own plaster, stone, marble and wood: `node studio/surfaces.mjs` computes them with the app's code
+and writes small grey pictures to `public/surfaces/`. `src/stage/surfaces.ts` says how each is used, and the browser lays them
+over the light. They are meant to be quiet: if you notice the grain before the phone, it is too strong.
+
 **Light** is worked out beforehand: `studio/bake.py` builds a set in Blender, follows its light and writes it into
 pictures. In the browser a set is only shapes with pictures on them, which is why it runs on phones. After a change in
 `studio/sets.ts`:
@@ -42,18 +46,31 @@ node studio/make.mjs ship               # the real thing, about a minute for a s
 when all of it is there. Phones get smaller files from `public/small/`. After new pictures of light or kits, run
 `node studio/small.mjs`.
 
-**Store pictures, mockups and films** are files the tool exported. `studio/pictures.mjs` turns a folder of exports into
-the page's smaller ones.
+**Store pictures, mockups and films** are files that the app exported, on this page and in the showcase (`showcase.html`), which
+is a page of its own: every template, mockup and film with the prompt that makes it (`src/prompts.ts`). These draw them all, with
+the app's repository beside this one:
 
-**The showcase** (`showcase.html`) is a page of its own: every template and film with the prompt that makes it
-(`src/prompts.ts`). Its pictures are not part of the first page's loading. After a release of the app, set `VERSION` in
-`studio/showcase-app.mjs` and draw it again, with the app's repository beside this one:
+```sh
+node studio/front.mjs            # the film that fills the page, about 20 minutes
+node studio/showcase-films.mjs   # every film, one to five minutes each. Can be stopped and started again
+node studio/showcase.mjs         # every template and mockup, about 15 minutes, and the films made smaller
+node studio/pictures.mjs         # the front page's own small ones, from all of the above
+node studio/small.mjs            # smaller still, for phones
+node studio/showcase-share.mjs   # the picture for chats, while pnpm dev runs
+```
 
-```
-node studio/showcase-films.mjs          # every film with traced light, about 5 minutes each
-node studio/showcase.mjs                # every template, about 3 minutes, and the films made smaller
-node studio/showcase-share.mjs          # the picture for chats, while pnpm dev runs
-```
+What the front page shows of them stands in `src/front.json` and at the top of `studio/front.mjs`. Numbers in the text, such as
+"Thirty mockups", are counted from `src/showcase.json` when the page is built.
+
+## At a release of the app
+
+1. Set `VERSION` in `studio/showcase-app.mjs`. Before the release is out, `STORELIT_PACKAGE=<file.tgz>` names a packed app
+   instead (`pnpm pack:app` in its repository), and `STORELIT_REPO` another checkout of it. Those pictures are for trying:
+   draw them again without the two when the release is there.
+2. `node studio/devices.mjs` and `node studio/surfaces.mjs`. If devices changed, bake the sets again.
+3. Draw everything, in the order above, then `node studio/posters.mjs`.
+4. Compare `src/stage/terminal.ts` and the requirements in `index.html` with what the released app says.
+5. `pnpm check`, `pnpm build`, look at it with `studio/shots.mjs`, and push.
 
 ## Checks
 
@@ -78,4 +95,5 @@ When the app's name or repository changes, edit `src/site.ts`, the wordmark and 
 
 - Every picture and film shown as Storelit's work is one that Storelit exported.
 - The note about Apple's marketing guidelines stays wherever an Apple-style device is shown, and in the footer.
+- One idea for each set: the word or the device, one colour, one more thing at most. No toys, no gloss, no bouncing.
 - No brand logos, no requests to other machines, no analytics.

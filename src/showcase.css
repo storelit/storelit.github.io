@@ -6,11 +6,11 @@
   --display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
   --text: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --cream: #fff0dc;
-  --shade: #f2dfc4;
-  --night: #14110d;
-  --quiet: #6b5d4a;
-  --blue: #1b46e8;
+  --cream: #f6f2ea;
+  --shade: #e7e2d8;
+  --night: #171614;
+  --quiet: #66625a;
+  --blue: #24407f;
   --edge: clamp(20px, 3.4vw, 56px);
   --rise: clamp(40px, 7vh, 72px);
 }
@@ -47,7 +47,7 @@ h1 { font: 800 clamp(56px, 9vw, 168px) / 0.88 var(--display); letter-spacing: -0
 #tabs a span { margin-left: 6px; color: var(--quiet); font: 500 13px / 1 var(--mono); }
 #tabs a:hover { background: var(--shade); }
 #tabs a.on { background: var(--night); color: var(--cream); }
-#tabs a.on span { color: #cdbfa9; }
+#tabs a.on span { color: #c9c4b9; }
 
 section { padding: var(--rise) var(--edge) 0; }
 section h2 { font: 800 clamp(44px, 5.4vw, 96px) / 0.95 var(--display); margin-bottom: 20px; }
@@ -73,15 +73,15 @@ section h2 { font: 800 clamp(44px, 5.4vw, 96px) / 0.95 var(--display); margin-bo
 #view button:hover { background: #ffffff38; }
 .bar { display: flex; align-items: center; gap: 8px; padding: 16px var(--edge); }
 .bar h2 { font: 800 clamp(32px, 3.4vw, 52px) / 1 var(--display); }
-.bar p { color: #cdbfa9; margin: 0 auto 0 8px; }
+.bar p { color: #c9c4b9; margin: 0 auto 0 8px; }
 #pictures { display: flex; align-items: center; gap: 20px; overflow: auto hidden; padding: 4px var(--edge); outline-offset: -3px; scrollbar-color: #ffffff40 transparent; }
 #pictures figure { flex: none; height: 100%; display: flex; flex-direction: column; justify-content: center; }
 #pictures img { display: block; width: auto; height: auto; max-height: calc(100% - 36px); max-width: min(84vw, 1080px); border-radius: 8px; }
-#pictures figcaption { font: 500 13px / 1 var(--mono); color: #cdbfa9; padding-top: 12px; }
+#pictures figcaption { font: 500 13px / 1 var(--mono); color: #c9c4b9; padding-top: 12px; }
 #pictures.film { justify-content: center; }
 #pictures video { max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; }
 .asks { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px 24px; padding: 16px var(--edge) max(20px, env(safe-area-inset-bottom)); }
-.asks p { font-size: 15px; color: #cdbfa9; margin-bottom: 6px; }
+.asks p { font-size: 15px; color: #c9c4b9; margin-bottom: 6px; }
 .asks .copyable { background: #ffffff12; min-height: 68px; }
 #view #copy-prompt { background: var(--cream); color: var(--night); }
 #view #copy-prompt:hover { background: #fff; }

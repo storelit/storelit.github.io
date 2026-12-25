@@ -1,7 +1,7 @@
 [
   {
     "id": "app-store",
-    "made": 21,
+    "made": 31,
     "files": [
       {
         "file": "app-store-iphone-large-01.webp",
@@ -19,27 +19,7 @@
         "h": 2868
       },
       {
-        "file": "app-store-iphone-large-04.webp",
-        "w": 1320,
-        "h": 2868
-      },
-      {
-        "file": "app-store-iphone-large-05.webp",
-        "w": 1320,
-        "h": 2868
-      },
-      {
         "file": "app-store-ipad-13-01.webp",
-        "w": 2064,
-        "h": 2752
-      },
-      {
-        "file": "app-store-ipad-13-02.webp",
-        "w": 2064,
-        "h": 2752
-      },
-      {
-        "file": "app-store-ipad-13-03.webp",
         "w": 2064,
         "h": 2752
       }
@@ -47,7 +27,7 @@
   },
   {
     "id": "play-store",
-    "made": 10,
+    "made": 18,
     "files": [
       {
         "file": "play-store-phone-01.webp",
@@ -65,24 +45,9 @@
         "h": 1920
       },
       {
-        "file": "play-store-phone-04.webp",
-        "w": 1080,
-        "h": 1920
-      },
-      {
-        "file": "play-store-phone-05.webp",
-        "w": 1080,
-        "h": 1920
-      },
-      {
         "file": "play-store-feature-graphic.webp",
         "w": 1024,
         "h": 500
-      },
-      {
-        "file": "play-store-icon-512.webp",
-        "w": 512,
-        "h": 512
       }
     ]
   },
@@ -97,16 +62,6 @@
       },
       {
         "file": "mac-app-store-mac-02.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      {
-        "file": "mac-app-store-mac-03.webp",
-        "w": 2880,
-        "h": 1800
-      },
-      {
-        "file": "mac-app-store-mac-04.webp",
         "w": 2880,
         "h": 1800
       }
@@ -127,29 +82,9 @@
         "h": 800
       },
       {
-        "file": "chrome-web-store-screenshot-03.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "chrome-web-store-screenshot-04.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "chrome-web-store-icon-128.webp",
-        "w": 128,
-        "h": 128
-      },
-      {
         "file": "chrome-web-store-promo-marquee-1400x560.webp",
         "w": 1400,
         "h": 560
-      },
-      {
-        "file": "chrome-web-store-promo-small-440x280.webp",
-        "w": 440,
-        "h": 280
       }
     ]
   },
@@ -163,34 +98,9 @@
         "h": 2160
       },
       {
-        "file": "microsoft-store-box-art-2160.webp",
-        "w": 2160,
-        "h": 2160
-      },
-      {
         "file": "microsoft-store-poster-1440x2160.webp",
         "w": 1440,
         "h": 2160
-      },
-      {
-        "file": "microsoft-store-desktop-01.webp",
-        "w": 1920,
-        "h": 1080
-      },
-      {
-        "file": "microsoft-store-desktop-02.webp",
-        "w": 1920,
-        "h": 1080
-      },
-      {
-        "file": "microsoft-store-desktop-03.webp",
-        "w": 1920,
-        "h": 1080
-      },
-      {
-        "file": "microsoft-store-tile-300.webp",
-        "w": 300,
-        "h": 300
       }
     ]
   },
@@ -207,31 +117,6 @@
         "file": "firefox-addons-screenshot-02.webp",
         "w": 1280,
         "h": 800
-      },
-      {
-        "file": "firefox-addons-screenshot-03.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "firefox-addons-screenshot-04.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "firefox-addons-screenshot-05.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "firefox-addons-icon-32.webp",
-        "w": 32,
-        "h": 32
-      },
-      {
-        "file": "firefox-addons-icon-64.webp",
-        "w": 64,
-        "h": 64
       }
     ]
   },
@@ -248,31 +133,6 @@
         "file": "edge-addons-screenshot-02.webp",
         "w": 1280,
         "h": 800
-      },
-      {
-        "file": "edge-addons-screenshot-03.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "edge-addons-screenshot-04.webp",
-        "w": 1280,
-        "h": 800
-      },
-      {
-        "file": "edge-addons-logo-300.webp",
-        "w": 300,
-        "h": 300
-      },
-      {
-        "file": "edge-addons-promo-large-1400x560.webp",
-        "w": 1400,
-        "h": 560
-      },
-      {
-        "file": "edge-addons-promo-small-440x280.webp",
-        "w": 440,
-        "h": 280
       }
     ]
   },
@@ -294,21 +154,6 @@
         "file": "snap-store-screenshot-02.webp",
         "w": 1920,
         "h": 1080
-      },
-      {
-        "file": "snap-store-screenshot-03.webp",
-        "w": 1920,
-        "h": 1080
-      },
-      {
-        "file": "snap-store-screenshot-04.webp",
-        "w": 1920,
-        "h": 1080
-      },
-      {
-        "file": "snap-store-icon-512.webp",
-        "w": 512,
-        "h": 512
       }
     ]
   },
@@ -332,16 +177,6 @@
         "h": 760
       },
       {
-        "file": "product-hunt-gallery-04.webp",
-        "w": 1270,
-        "h": 760
-      },
-      {
-        "file": "product-hunt-gallery-05.webp",
-        "w": 1270,
-        "h": 760
-      },
-      {
         "file": "product-hunt-thumbnail-240.webp",
         "w": 240,
         "h": 240
@@ -359,16 +194,6 @@
       },
       {
         "file": "gumroad-cover-02.webp",
-        "w": 1280,
-        "h": 720
-      },
-      {
-        "file": "gumroad-cover-03.webp",
-        "w": 1280,
-        "h": 720
-      },
-      {
-        "file": "gumroad-cover-04.webp",
         "w": 1280,
         "h": 720
       },
@@ -397,11 +222,6 @@
         "file": "link-previews-link-1200x630.webp",
         "w": 1200,
         "h": 630
-      },
-      {
-        "file": "link-previews-linkedin-cover-1512x256.webp",
-        "w": 1512,
-        "h": 256
       }
     ]
   }

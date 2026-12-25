@@ -1,7 +1,7 @@
 /** The opening: the word stands on its set, the phone steps out of it and shows what it brought. */
 import * as THREE from 'three'
 import { sets } from '../../studio/sets'
-import { chance, easeInOut, easeOut, mix, part, settle, smooth } from '../maths'
+import { chance, easeInOut, easeOut, mix, part, smooth } from '../maths'
 import { loadBaked, roomOf } from '../stage/baked'
 import { aim, track, type View } from '../stage/camera'
 import { cardGeometry } from '../stage/card'
@@ -15,7 +15,7 @@ export async function ship(
 ): Promise<Chapter & { begin(time: number): void }> {
   const id = tall ? 'ship-tall' : 'ship'
   const set = sets.find((s) => s.id === id)!
-  const baked = await loadBaked(id)
+  const baked = await loadBaked(renderer, id)
   const scene = new THREE.Scene()
   scene.add(baked.group)
   const [a, b] = set.devices as [(typeof set.devices)[number], (typeof set.devices)[number]]
@@ -27,7 +27,8 @@ export async function ship(
   ])
   // Letters keep their own light while they are still below the floor, where there is none.
   const word = baked.repaint(baked.letters.map((l) => l.name))
-  baked.setRoom(room, 0.7)
+  baked.setRoom(room, 0.5)
+  baked.setLamp(-10, 8.5, 7.5)
   const sun = new THREE.DirectionalLight('#fff1dd', 1.4)
   sun.position.set(-5, 6, 5)
   scene.add(sun)
@@ -82,7 +83,7 @@ export async function ship(
     scene,
     camera,
     textures: baked.textures,
-    back: new THREE.Color('#0f2fae'),
+    back: new THREE.Color('#223a78'),
     room,
     begin(time) {
       began = time
@@ -97,11 +98,11 @@ export async function ship(
       word.mix({ full, open: 1 - full })
       baked.letters.forEach((l, i) => {
         const k = part(t, 0.1 + i * 0.1, 1.05 + i * 0.1)
-        l.position.y = -(1 - settle(k)) * 2.5
+        l.position.y = -(1 - easeOut(k)) * 2.5
         l.visible = k > 0
       })
       const k = part(t, 1, 2.05)
-      second.stand({ x: b.x, y: b.y! + (1 - easeOut(k)) * 7, z: b.z, yaw: (1 - easeInOut(k)) * 300 })
+      second.stand({ x: b.x, y: b.y! + (1 - easeOut(k)) * 7, z: b.z, yaw: (1 - easeInOut(k)) * 180 })
       second.group.visible = k > 0
 
       const shot = path(p, view)
@@ -151,7 +152,7 @@ export async function ship(
         x: mix(home.x, float.x, up),
         y: mix(home.y, float.y, up) + (1 - easeOut(drop)) * 7 + Math.sin(time * 1.1) * 0.025 * up,
         z: near(p) + lift * 0.5,
-        yaw: (1 - easeInOut(drop)) * -340 + up * 360,
+        yaw: (1 - easeInOut(drop)) * -200 + up * 360,
         pitch: lift * 8,
       })
       lead.device.group.visible = drop > 0

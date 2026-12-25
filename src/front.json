@@ -1,0 +1,16 @@
+{
+  "mockups": [
+    ["leaf-shade", "concrete-plinth", "under-leaves", "white-desk"],
+    ["on-dark-stone", "stone-steps", "on-marble", "behind-blinds"]
+  ],
+  "films": [
+    ["story", "Story"],
+    ["fold", "Unfold"],
+    ["poster", "Poster"],
+    ["turntable", "Turntable"],
+    ["studio", "Studio"],
+    ["pair", "Pair"],
+    ["family", "Family"],
+    ["story-laptop", "Story, laptop"]
+  ]
+}

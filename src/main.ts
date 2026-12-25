@@ -26,7 +26,7 @@ function plain(why: unknown) {
   console.info('The page is shown without 3D.', why)
   document.documentElement.classList.remove('js')
   const film = one<HTMLVideoElement>('#reel video')
-  Object.assign(film, { controls: true, src: './films/hero-wide.mp4', poster: './films/hero-traced-wide.webp' })
+  Object.assign(film, { controls: true, src: './films/story-wide.mp4', poster: './films/story-wide.webp' })
 }
 const able = (() => {
   try {

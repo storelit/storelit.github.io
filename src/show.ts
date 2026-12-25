@@ -16,7 +16,7 @@ import { loadDevices, makeDevice } from './stage/device'
 import { createEngine } from './stage/engine'
 import { fetchAll, file, rolling } from './stage/files'
 import { bePatient, bring, isHere, letGo, moving, picture, saveMemory, usePictures } from './stage/pictures'
-import { iris, slats, sweep, type Wipe } from './stage/wipes'
+import { iris, sweep, type Wipe } from './stage/wipes'
 
 const base = import.meta.env.BASE_URL
 const one = <T extends Element>(q: string) => document.querySelector<T>(q)!
@@ -171,14 +171,14 @@ const makers: Record<string, () => Promise<Chapter>> = {
   stills: () => stills(renderer, captures),
   film: async () => {
     const format = view.tall ? 'tall' : 'wide'
-    const poster = URL.createObjectURL(await file(`${base}films/hero-traced-${format}.webp`))
+    const poster = URL.createObjectURL(await file(`${base}films/story-${format}.webp`))
     video.poster = poster
     // Under the film, for browsers that show nothing of it before it plays.
     reel.style.backgroundImage = `url(${poster})`
-    await rolling(video, `${base}films/hero-${format}.mp4`)
+    await rolling(video, `${base}films/story-${format}.mp4`)
     video.pause()
     if (still) video.controls = true
-    return film(renderer, video, await picture(`${base}films/hero-traced-wide.webp`))
+    return film(renderer, video, await picture(`${base}films/story-wide.webp`))
   },
   light: () => light(renderer),
   desk: () => desk(renderer),
@@ -239,10 +239,9 @@ const ready = (id: string) => {
 
 const middle = () => ({ x: 0, y: 0 })
 const wipes: Record<string, Wipe> = {
-  'ship>kits': iris(['#ffbe0b', '#ff9ec4', '#fff0dc'], middle),
-  'light>desk': slats('#fff0dc', 9),
-  'desk>finale': iris(['#1b46e8', '#fff0dc', '#e8371f'], middle),
-  default: sweep(['#fff0dc', '#ffbe0b', '#ff9ec4']),
+  'ship>kits': iris([], middle),
+  'desk>finale': iris([], middle),
+  default: sweep([]),
 }
 const front = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera() }
 front.camera.matrixAutoUpdate = false
@@ -359,13 +358,13 @@ const inks: Record<string, (p: number) => 'light' | 'dark'> = {
   stills: (p) => (Math.round(roomAt(p)) === 1 && !view.tall ? 'dark' : 'light'),
   desk: () => 'dark',
   finale: () => 'dark',
-  kits: (p) => (['light', 'dark', 'light', 'dark', 'dark', 'light'] as const)[Math.round(styleAt(p))]!,
+  kits: (p) => (['light', 'light', 'dark', 'light'] as const)[Math.round(styleAt(p))]!,
 }
 /** The head's colour while a page passes under it. */
 function pageInk(y: number): 'light' | 'dark' | undefined {
   const line = y + 44
   if (line > stores.top && line < stores.top + stores.el.offsetHeight) return 'dark'
-  if (line > mockups.top && line < mockups.top + mockups.el.offsetHeight) return 'light'
+  if (line > mockups.top && line < mockups.top + mockups.el.offsetHeight) return 'dark'
   return undefined
 }
 const head = one<HTMLElement>('header')

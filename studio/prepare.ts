@@ -35,6 +35,7 @@ function trianglesOf(d: Device) {
       body: front.body,
       dots: '#888888',
       whole: true,
+      ...(d.fold !== undefined && { fold: d.fold, swings: true }),
     },
     new THREE.Texture(),
     () => {
