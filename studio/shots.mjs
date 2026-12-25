@@ -47,7 +47,7 @@ await Promise.all(
         'console',
         (m) => ['error', 'warning'].includes(m.type()) && console.log(size, m.type(), m.text().slice(0, 300)),
       )
-      page.on('requestfailed', (r) => console.log(size, 'failed', r.url()))
+      page.on('requestfailed', (r) => console.log(size, 'failed', r.resourceType(), r.failure()?.errorText, r.url()))
       await page.goto(option('url', 'http://127.0.0.1:4300/'))
       await page.waitForSelector('body.on', { timeout: 30000 })
       await page.waitForTimeout(3300)

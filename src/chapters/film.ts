@@ -129,7 +129,8 @@ export async function film(
     back: new THREE.Color('#1c0c0c'),
     room,
     update(p, time, view) {
-      const t = ready() ? shown : poster
+      // A film that stands still hands no picture over.
+      const t = ready() && !view.still ? shown : poster
       if (t === shown) fit(t, reel.videoWidth, reel.videoHeight)
       screen.show(t)
       const seated = part(p, 0.03, 0.07)

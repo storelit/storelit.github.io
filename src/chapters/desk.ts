@@ -17,11 +17,11 @@ const OUT: {
   wide: [number, number, number, number]
   tall: [number, number, number, number]
 }[] = [
-  { file: 'mockups/leaf-shade.webp', ratio: 16 / 9, wide: [0.1, 5.5, -1, 3.6], tall: [0.1, 6.7, -1, 3.1] },
-  { file: 'stores/play-store-phone-01.webp', ratio: 9 / 16, wide: [-4.5, 3.9, 0.1, 1.45], tall: [-1.5, 4.45, 0.1, 1.15] },
-  { file: 'stores/play-store-phone-02.webp', ratio: 9 / 16, wide: [-2.85, 4.5, -0.35, 1.45], tall: [-0.1, 4.55, 0, 1.15] },
-  { file: 'stores/play-store-phone-03.webp', ratio: 9 / 16, wide: [3.05, 4.5, -0.35, 1.45], tall: [1.3, 4.45, 0.1, 1.15] },
-  { file: 'mockups/on-marble.webp', ratio: 16 / 9, wide: [5.35, 4.3, -0.4, 2.6], tall: [0.1, 8.5, -1.4, 2.6] },
+  { file: 'mockups/leaf-shade.webp', ratio: 16 / 9, wide: [0.1, 5.5, -1, 3.6], tall: [0.1, 7.2, -1, 3.1] },
+  { file: 'stores/play-store-phone-01.webp', ratio: 9 / 16, wide: [-4.5, 3.9, 0.1, 1.45], tall: [-1.5, 4.95, 0.1, 1.15] },
+  { file: 'stores/play-store-phone-02.webp', ratio: 9 / 16, wide: [-2.85, 4.5, -0.35, 1.45], tall: [-0.1, 5.05, 0, 1.15] },
+  { file: 'stores/play-store-phone-03.webp', ratio: 9 / 16, wide: [3.05, 4.5, -0.35, 1.45], tall: [1.3, 4.95, 0.1, 1.15] },
+  { file: 'mockups/on-marble.webp', ratio: 16 / 9, wide: [5.35, 4.3, -0.4, 2.6], tall: [0.1, 9.05, -1.4, 2.6] },
 ]
 
 export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
@@ -72,14 +72,14 @@ export async function desk(renderer: THREE.WebGLRenderer): Promise<Chapter> {
     },
     {
       at: 0.16,
-      shot: { x: eye.x, y: eye.y - 0.15, z: eye.z, w: screenWide * 2, h: 6.5, yaw: 6, pitch: 4, sy: 0.165 },
-      tall: { x: eye.x, y: eye.y - 0.2, z: eye.z, w: screenWide * 1.04, h: 3, yaw: 3, pitch: 6, sy: 0.14 },
+      shot: { x: eye.x, y: eye.y - 0.15, z: eye.z, w: screenWide * 2.1, h: 7, yaw: 6, pitch: 4, sx: 0.1, sy: 0.2 },
+      tall: { x: eye.x, y: eye.y - 0.2, z: eye.z, w: screenWide * 1.04, h: 3, yaw: 3, pitch: 6, sx: 0, sy: 0.14 },
     },
-    { at: 0.5, shot: { yaw: -5, w: screenWide * 1.9, h: 6.2 }, tall: { yaw: -3 } },
+    { at: 0.5, shot: { yaw: -5, w: screenWide * 2, h: 6.7 }, tall: { yaw: -3, w: screenWide * 1.1, h: 3 } },
     {
       at: 0.68,
-      shot: { x: 0, y: 3.7, z: 0, w: 14.8, h: 9.6, yaw: 4, pitch: 4, sy: 0.115 },
-      tall: { x: 0, y: 4.3, z: 0, w: 5.5, h: 12.6, yaw: 4, pitch: 4, sy: 0.14 },
+      shot: { x: 0, y: 3.7, z: 0, w: 15.4, h: 10.4, yaw: 4, pitch: 4, sx: 0, sy: 0.15 },
+      tall: { x: 0, y: 4.5, z: 0, w: 5.5, h: 13.6, yaw: 4, pitch: 4, sx: 0, sy: 0.14 },
     },
     { at: 0.88, shot: { yaw: -5 }, tall: { yaw: -4 } },
     {

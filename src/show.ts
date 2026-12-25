@@ -177,7 +177,8 @@ const makers: Record<string, () => Promise<Chapter>> = {
     reel.style.backgroundImage = `url(${poster})`
     await rolling(video, `${base}films/story-${format}.mp4`)
     video.pause()
-    if (still) video.controls = true
+    // Less motion: it rests on the picture that the poster shows, and plays when asked to.
+    if (still) Object.assign(video, { controls: true, currentTime: 6 })
     return film(renderer, video, await picture(`${base}films/story-wide.webp`))
   },
   light: () => light(renderer),

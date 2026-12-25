@@ -80,8 +80,8 @@ body.on .opening .act { animation: appear 0.8s var(--ease) 1.95s backwards; }
 .low p { max-width: 38ch; font-size: clamp(17px, 1.3vw, 22px); justify-self: end; }
 .foot { bottom: clamp(28px, 5vh, 56px); display: flex; align-items: end; justify-content: space-between; gap: 32px; }
 .foot p { max-width: 44ch; }
-.styles { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.32em; font: 800 clamp(32px, 4.2vw, 76px) / 0.98 var(--display); max-width: 11em; }
-.styles li { opacity: 0.42; transition: opacity 0.25s; }
+.styles { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.32em; font: 800 clamp(32px, 4.2vw, 76px) / 0.98 var(--display); }
+.styles li { opacity: 0.62; transition: opacity 0.25s; }
 .styles li.on { opacity: 1; }
 
 
@@ -129,6 +129,12 @@ body.on .opening .act { animation: appear 0.8s var(--ease) 1.95s backwards; }
 .strip li { width: clamp(150px, 15vw, 280px); }
 .strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 8px; }
 .strip span { display: block; font: 500 14px / 1.4 var(--mono); margin-top: 8px; }
+/* Less motion: the film stands still above the strip, with its controls in reach */
+@media (prefers-reduced-motion: reduce) {
+  :root.js .reel { background-image: none !important; }
+  :root.js .reel video { height: calc(100% - max(210px, 13.1vw + 4.5vh + 60px)); }
+  :root.js .strip { padding-top: 16px; background: #0c0c0d; }
+}
 
 /* The same frame twice */
 .pair { position: absolute; inset: 0; visibility: hidden; clip-path: inset(0 calc((1 - var(--shown, 0)) * 100%) 0 0); }
@@ -189,6 +195,7 @@ footer { position: relative; z-index: 2; background: var(--night); color: var(--
   .act .button { padding: 14px 20px; }
   .low h2 { font-size: clamp(44px, 13vw, 88px); }
   .low p { margin-top: 16px; max-width: 34ch; }
+  .styles { font-size: min(7.4vw, 56px); }
   .foot p { margin-top: 12px; max-width: 36ch; }
 }
 
@@ -202,7 +209,7 @@ footer { position: relative; z-index: 2; background: var(--night); color: var(--
   .act .button { padding: 12px 18px; }
   .low, .foot { gap: 24px; }
   .low h2, .local h2 { font-size: 36px; }
-  .styles { font-size: 24px; max-width: 14em; flex: none; }
+  .styles { font-size: 24px; flex: none; }
   .foot p { max-width: 62ch; }
   .last { gap: 20px; }
   .strip { bottom: 0; }
@@ -235,6 +242,7 @@ footer { position: relative; z-index: 2; background: var(--night); color: var(--
 :root:not(.js) .strip { background: none; padding: 0; overflow-x: auto; }
 :root:not(.js) .sheet .hold { overflow-x: auto; height: 100vh; padding: 0; }
 :root:not(.js) :is(.reel, .pair) { position: relative; inset: auto; visibility: visible; aspect-ratio: 16 / 9; --shown: 1; }
+@media (max-aspect-ratio: 82/100) { :root:not(.js) .pair { aspect-ratio: 4 / 5; } }
 
 /* The last words stand above the command where the screen is upright */
 @media (max-aspect-ratio: 82/100) {
