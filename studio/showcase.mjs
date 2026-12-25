@@ -184,7 +184,7 @@ async function films() {
   return made
 }
 /** Where a film with words is best seen, in seconds. */
-const AT = {}
+const AT = { poster: 16, 'fold-poster': 12, 'poster-window': 9, 'story-laptop': 9 }
 
 const wanted = process.argv.slice(2)
 const file = join(site, 'src/showcase.json')
