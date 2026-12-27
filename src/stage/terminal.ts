@@ -12,8 +12,8 @@ const LINES: Line[] = [
   { say: 'Added phone-2-plants.png (screenshot, 1080×2400, for google-pixel)' },
   { say: 'Added phone-3-detail.png (screenshot, 1080×2400, for google-pixel)' },
   { say: 'Logo: logo.png · colours #2f6b4a #e9b949', strong: true },
-  { ask: 'storelit export Loam play-store' },
-  { say: 'play-store: 5 files', strong: true },
+  { ask: 'storelit export Loam play-store --template dunes' },
+  { say: 'play-store: 5 files, with template dunes', strong: true },
   { ask: 'storelit export Loam mockups/google-pixel/leaf-shade' },
   { say: 'mockups: 3 files, traced light', strong: true },
 ]

@@ -5,11 +5,9 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { front, isKept } from './front.mjs'
-import { PROJECT_NAMES, VERSION, inHome, install, presets, project, run, site, unfolded, work } from './showcase-app.mjs'
+import { VERSION, homes, install, presets, run, site, unfolded, work } from './showcase-app.mjs'
 
-const home = join(work, 'home')
 const out = join(site, 'public/gallery')
-const storelit = inHome(home)
 
 /** Which sample app fills which kit. */
 const KITS = {
@@ -26,13 +24,6 @@ const KITS = {
   'link-previews': 'Penmark',
   mockups: 'Studio',
 }
-// Kits of one project may run beside each other, templates of one kit may not: they write to the same folder.
-const LANES = [
-  ['app-store'],
-  ['play-store', 'chrome-web-store', 'firefox-addons', 'mac-app-store'],
-  ['microsoft-store', 'snap-store', 'edge-addons', 'product-hunt', 'gumroad', 'link-previews'],
-  ['mockups'],
-]
 /** Tiny files, and a second size of the same pictures. */
 const LEFT_OUT = /^(icon|logo|tile-300|iphone-medium)/
 
@@ -90,10 +81,9 @@ const listed = (files) => files.map(({ file, w, h, size: [rw, rh] }) => ({ file,
 const NAMES = {}
 async function kit(id) {
   const project = KITS[id]
-  const list = JSON.parse(await storelit('list', 'templates', id, '--json'))
-  const templates = []
+  const list = JSON.parse(await use(({ storelit }) => storelit('list', 'templates', id, '--json')))
   rmSync(join(out, id), { recursive: true, force: true })
-  for (const t of list) {
+  const one = async (t, { home, storelit }) => {
     const from = join(home, 'Storelit', project, 'exports', id)
     rmSync(from, { recursive: true, force: true })
     await storelit('export', project, id, '--template', t.id)
@@ -109,17 +99,17 @@ async function kit(id) {
     await cover(same, join(to, 'cover.webp'))
     // Apple's guidelines get a note where its devices are shown.
     const apple = / on (iphone|ipad|macbook|imac|mac|apple)/.test(await storelit('check', project, id, '--template', t.id))
-    templates.push({ id: t.id, name: t.name, ground: colour(t, 'ground'), ...(apple && { apple }), files: listed(files) })
+    return { id: t.id, name: t.name, ground: colour(t, 'ground'), ...(apple && { apple }), files: listed(files) }
   }
+  const templates = await Promise.all(list.map((t) => use((at) => one(t, at))))
   console.log(`${id}: ${templates.length} templates, ${templates.reduce((n, t) => n + t.files.length, 0)} pictures`)
   return { id, name: NAMES[id] ?? id, templates }
 }
 
 /** One picture of each, in every format. Folding phones are shown open. */
 async function mockups() {
-  const templates = []
   rmSync(join(out, 'mockups'), { recursive: true, force: true })
-  for (const m of await presets(storelit, 'mockups')) {
+  const one = async (m, { home, storelit }) => {
     const name = m.address.split('/').pop()
     const from = join(home, 'Storelit/Studio/exports', ...m.address.split('/').slice(0, 2))
     rmSync(from, { recursive: true, force: true })
@@ -134,7 +124,7 @@ async function mockups() {
     await small(files[0].path, join(front, 'mockups', `${name}${m.kind === 'realistic' ? '' : '-simple'}.webp`), '1400x', 84)
     // A simple one with several devices tells them only one by one.
     const devices = m.devices ?? JSON.parse(await storelit('show', 'Studio', m.address, '--json')).devices ?? []
-    templates.push({
+    return {
       id: m.id,
       address: m.address,
       name: m.name,
@@ -144,8 +134,17 @@ async function mockups() {
       ...(m.layout && { open: true }),
       ...(devices.length && Array.isArray(devices) && { shows: screens(devices) }),
       files: listed(files),
-    })
+    }
   }
+  const list = await use(({ storelit }) => presets(storelit, 'mockups'))
+  const templates = []
+  // Followed light keeps the graphics card busy, so only three at a time.
+  const next = list.entries()
+  await Promise.all(
+    [1, 2, 3].map(async () => {
+      for (const [i, m] of next) templates[i] = await use((at) => one(m, at))
+    }),
+  )
   console.log(`mockups: ${templates.length}`)
   return { id: 'mockups', name: 'Mockups', templates }
 }
@@ -161,7 +160,7 @@ async function films() {
   const to = join(out, 'cinematics')
   rmSync(to, { recursive: true, force: true })
   mkdirSync(to, { recursive: true })
-  const list = await presets(storelit, 'cinematics')
+  const list = await use(({ storelit }) => presets(storelit, 'cinematics'))
   const missing = list.filter((f) => !existsSync(join(work, 'films', `${f.id}-wide.mp4`))).map((f) => f.id)
   if (missing.length) throw new Error(`Not drawn yet: ${missing.join(', ')}. Run node studio/showcase-films.mjs first.`)
   const made = await Promise.all(
@@ -190,18 +189,18 @@ const wanted = process.argv.slice(2)
 const file = join(site, 'src/showcase.json')
 const old = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { kits: [], films: [] }
 await install()
-for (const name of PROJECT_NAMES) await project(storelit, home, name)
-for (const line of (await storelit('list', 'kits')).split('\n')) {
+/** So many at once: most of an export is waiting for one thread. */
+const use = await homes('home', 10, { anew: true })
+for (const line of (await use(({ storelit }) => storelit('list', 'kits'))).split('\n')) {
   const [id, name] = line.split(/\s{2,}/)
   if (id && KITS[id]) NAMES[id] = name
 }
 const made = new Map(old.kits.map((k) => [k.id, k]))
 const reel = !wanted.length || wanted.includes('cinematics') ? await films() : old.films
 await Promise.all(
-  LANES.map(async (lane) => {
-    for (const id of lane)
-      if (!wanted.length || wanted.includes(id)) made.set(id, await (id === 'mockups' ? mockups() : kit(id)))
-  }),
+  Object.keys(KITS)
+    .filter((id) => !wanted.length || wanted.includes(id))
+    .map(async (id) => made.set(id, await (id === 'mockups' ? mockups() : kit(id)))),
 )
 const kits = Object.keys(KITS).flatMap((id) => made.get(id) ?? [])
 writeFileSync(file, `${JSON.stringify({ version: VERSION, kits, films: reel })}\n`)

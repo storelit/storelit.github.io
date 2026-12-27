@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 const site = fileURLToPath(new URL('../', import.meta.url))
 const { chromium } = createRequire(join(process.env.STORELIT_REPO ?? join(site, '../storelit'), 'package.json'))('@playwright/test')
-const PICKS = `play-store/arcade mockups/leaf-shade app-store/close-up play-store/horizon mockups/fold-leaves app-store/ledger
-  mockups/plinth play-store/cutout chrome-web-store/daylight mockups/boulder app-store/press play-store/field-notes`.split(/\s+/)
+const PICKS = `play-store/dunes mockups/leaf-shade app-store/after-dark play-store/loops mockups/fold-leaves app-store/ledger
+  mockups/plinth play-store/paperland chrome-web-store/worktable mockups/boulder app-store/loud play-store/cutout`.split(/\s+/)
 const b = await chromium.launch({ executablePath: process.env.STORELIT_BROWSER ?? '/usr/bin/brave' })
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } })
 await p.goto('http://127.0.0.1:4300/showcase.html')

@@ -3,21 +3,20 @@
 // Run: node studio/showcase-films.mjs [film...]
 import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROJECT_NAMES, inHome, install, presets, project, unfolded, work } from './showcase-app.mjs'
+import { homes, install, presets, unfolded, work } from './showcase-app.mjs'
 
-// A home of its own: showcase.mjs empties its projects.
-const home = join(work, 'films-home')
 const to = join(work, 'films')
 mkdirSync(to, { recursive: true })
 await install()
-const storelit = inHome(home)
-for (const name of PROJECT_NAMES)
-  if (!existsSync(join(home, 'Storelit', name, 'project.json'))) await project(storelit, home, name)
+// Homes of their own: showcase.mjs empties its projects.
+const use = await homes('films-home', 3)
 
 const wanted = process.argv.slice(2)
-for (const film of await presets(storelit, 'cinematics')) {
-  const file = join(to, `${film.id}-wide.mp4`)
-  if (existsSync(file) || (wanted.length && !wanted.includes(film.id))) continue
+const fileOf = (film) => join(to, `${film.id}-wide.mp4`)
+const list = (await use(({ storelit }) => presets(storelit, 'cinematics'))).filter(
+  (film) => !existsSync(fileOf(film)) && (!wanted.length || wanted.includes(film.id)),
+)
+const draw = async (film, { home, storelit }) => {
   const started = Date.now()
   // Films with words need an app that has something to say. The others play the recordings.
   const name = !film.kind.startsWith('promo') ? 'Studio' : /laptop|window/.test(film.id) ? 'Penmark' : 'Loam'
@@ -28,7 +27,8 @@ for (const film of await presets(storelit, 'cinematics')) {
   // The layout for an open phone says so in its name.
   const own = film.address.split('/').pop()
   const made = readdirSync(from).find((f) => f.endsWith('.mp4') && (f.startsWith(`${own}-wide`) || f.startsWith(`${own}-open-wide`)))
-  renameSync(join(from, made), file)
+  renameSync(join(from, made), fileOf(film))
   console.log(`${film.id}: ${Math.round((Date.now() - started) / 1000)} s`)
 }
+await Promise.all(list.map((film) => use((at) => draw(film, at))))
 console.log('all films are there')

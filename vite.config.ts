@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import showcase from './src/showcase.json' with { type: 'json' }
-import { ASK, INSTALL, NAME, REPOSITORY } from './src/site.ts'
+import { ASK, INSTALL, NAME, REPOSITORY, WEB } from './src/site.ts'
 
 /** Where the page is served, for previews in chats and on social sites. Publishing fills it in. */
 const SITE = `${(process.env.SITE ?? 'http://127.0.0.1:4300').replace(/\/$/, '')}/`
@@ -64,6 +64,7 @@ const page = (): Plugin => ({
     html
       .replaceAll('%SITE%', SITE)
       .replaceAll('%REPOSITORY%', REPOSITORY)
+      .replaceAll('%WEB%', WEB)
       .replaceAll('%INSTALL%', INSTALL)
       // A line never ends inside --skill.
       .replace('%INSTALL_PARTS%', INSTALL.replace(/--\w+/, '<span class="flag">$&</span>'))

@@ -48,12 +48,13 @@ when all of it is there. Phones get smaller files from `public/small/`. After ne
 
 **Store pictures, mockups and films** are files that the app exported, on this page and in the showcase (`showcase.html`), which
 is a page of its own: every template, mockup and film with the prompt that makes it (`src/prompts.ts`). These draw them all, with
-the app's repository beside this one:
+the app's repository beside this one. That has to be at the release's tag, for its sample apps; `STORELIT_REPO` names another
+checkout of it. The scripts draw several at a time, each in a home folder of its own under `studio/out`:
 
 ```sh
-node studio/front.mjs            # the film that fills the page, about 20 minutes
-node studio/showcase-films.mjs   # every film, one to five minutes each. Can be stopped and started again
-node studio/showcase.mjs         # every template and mockup, about 15 minutes, and the films made smaller
+node studio/front.mjs            # the film that fills the page
+node studio/showcase-films.mjs   # every film, three at a time. Can be stopped and started again
+node studio/showcase.mjs         # every template and mockup, ten at a time, and the films made smaller. Takes names of kits
 node studio/pictures.mjs         # the front page's own small ones, from all of the above
 node studio/small.mjs            # smaller still, for phones
 node studio/showcase-share.mjs   # the picture for chats, while pnpm dev runs
@@ -67,7 +68,9 @@ What the front page shows of them stands in `src/front.json` and at the top of `
 1. Set `VERSION` in `studio/showcase-app.mjs`. Before the release is out, `STORELIT_PACKAGE=<file.tgz>` names a packed app
    instead (`pnpm pack:app` in its repository), and `STORELIT_REPO` another checkout of it. Those pictures are for trying:
    draw them again without the two when the release is there.
-2. `node studio/devices.mjs` and `node studio/surfaces.mjs`. If devices changed, bake the sets again.
+2. If a model in `src/devices/shown.ts` or the app's `surfaces.ts` changed: `node studio/devices.mjs`, `node studio/surfaces.mjs`, and
+   bake the sets again. They did not from 0.2.0 to 0.2.1. `devices.mjs` still expects the code of 0.2.0, and empties `src/devices`
+   before it finds that out, so bring it up to date first.
 3. Draw everything, in the order above, then `node studio/posters.mjs`.
 4. Compare `src/stage/terminal.ts` and the requirements in `index.html` with what the released app says.
 5. `pnpm check`, `pnpm build`, look at it with `studio/shots.mjs`, and push.

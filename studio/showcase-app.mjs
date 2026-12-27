@@ -8,11 +8,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-export const VERSION = '0.2.0'
+export const VERSION = '0.2.1'
 const PACKAGE = process.env.STORELIT_PACKAGE
 export const run = promisify(execFile)
 export const site = fileURLToPath(new URL('../', import.meta.url))
-/** The app's repository, for its sample apps. */
+/** The app's repository, for its sample apps. It has to be at the tag of VERSION, or its samples do not fit the app. */
 export const repository = process.env.STORELIT_REPO ?? join(site, '../storelit')
 const fixtures = join(repository, 'fixtures')
 export const work = join(site, `studio/out/showcase-${VERSION}${PACKAGE ? '-trial' : ''}`)
@@ -29,6 +29,32 @@ export async function install() {
 export const inHome = (home) => {
   mkdirSync(home, { recursive: true })
   return async (...a) => (await run(bin, a, { env: { ...process.env, HOME: home }, maxBuffer: 1 << 26 })).stdout
+}
+
+/**
+ * Several homes, each with all projects, since two exports of one project would write to the same folder. `use` lends one
+ * to a job for as long as it takes, and lets the next job wait until one is free.
+ */
+export async function homes(name, count, { anew = false } = {}) {
+  const free = await Promise.all(
+    Array.from({ length: count }, async (_, i) => {
+      const home = join(work, `${name}-${i + 1}`)
+      const storelit = inHome(home)
+      for (const p of PROJECT_NAMES)
+        if (anew || !existsSync(join(home, 'Storelit', p, 'project.json'))) await project(storelit, home, p)
+      return { home, storelit }
+    }),
+  )
+  const waiting = []
+  return async (job) => {
+    const one = free.pop() ?? (await new Promise((go) => waiting.push(go)))
+    try {
+      return await job(one)
+    } finally {
+      const next = waiting.shift()
+      next ? next(one) : free.push(one)
+    }
+  }
 }
 
 /** The kind of screen a file of a sample app is from. */
@@ -53,7 +79,7 @@ export const PROJECT_NAMES = Object.keys(PROJECTS)
 export async function project(storelit, home, name) {
   const { sample, types, from, only = {}, wordless } = PROJECTS[name]
   rmSync(join(home, 'Storelit', name), { recursive: true, force: true })
-  const { tagline, brand, texts } = JSON.parse(readFileSync(join(fixtures, 'samples', sample, 'sample.json'), 'utf8'))
+  const { tagline, brand, texts, pieces } = JSON.parse(readFileSync(join(fixtures, 'samples', sample, 'sample.json'), 'utf8'))
   await storelit('create', name, ...types.flatMap((t) => ['--type', t]), '--tagline', tagline)
   const files = from.flatMap((folder) =>
     readdirSync(join(fixtures, folder))
@@ -62,9 +88,18 @@ export async function project(storelit, home, name) {
       .map((f) => join(fixtures, folder, f)),
   )
   await storelit('add', name, ...files)
+  // Cards that templates show larger, above their place in the capture. The first of each capture matters most.
+  if (!wordless) {
+    if (!pieces) throw new Error(`${repository} is not at v${VERSION}: its sample ${sample} names no pieces. Set STORELIT_REPO.`)
+    for (const [from, cards] of Map.groupBy(pieces, (p) => p.from)) {
+      const [w, h] = (await run('identify', ['-format', '%w %h', files.find((f) => f.endsWith(`/${from}.png`))])).stdout.split(' ').map(Number)
+      const places = cards.map(({ at: [x, y, wide, high] }) => [x * w, y * h, wide * w, high * h].map(Math.round).join())
+      await storelit('cut', name, `${from}.png`, ...places)
+    }
+  }
   // A monitor is wider than the laptops that the sample apps were captured on: it gets the upper part of a page.
   if (wordless) {
-    const wide = join(work, 'monitor-1.png')
+    const wide = join(home, 'monitor-1.png')
     await run('magick', [files.find((f) => /desktop-1-/.test(f)), '-gravity', 'north', '-crop', '100%x90%+0+0', '+repage', wide])
     await storelit('add', name, wide)
   }

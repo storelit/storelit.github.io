@@ -17,6 +17,7 @@ import { createEngine } from './stage/engine'
 import { fetchAll, file, rolling } from './stage/files'
 import { bePatient, bring, isHere, letGo, moving, picture, saveMemory, usePictures } from './stage/pictures'
 import { iris, sweep, type Wipe } from './stage/wipes'
+import { STYLES } from './styles'
 
 const base = import.meta.env.BASE_URL
 const one = <T extends Element>(q: string) => document.querySelector<T>(q)!
@@ -359,7 +360,7 @@ const inks: Record<string, (p: number) => 'light' | 'dark'> = {
   stills: (p) => (Math.round(roomAt(p)) === 1 && !view.tall ? 'dark' : 'light'),
   desk: () => 'dark',
   finale: () => 'dark',
-  kits: (p) => (['light', 'light', 'dark', 'light'] as const)[Math.round(styleAt(p))]!,
+  kits: (p) => STYLES[Math.round(styleAt(p))]!.ink,
 }
 /** The head's colour while a page passes under it. */
 function pageInk(y: number): 'light' | 'dark' | undefined {
