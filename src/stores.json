@@ -1,7 +1,7 @@
 [
   {
     "id": "app-store",
-    "made": 31,
+    "made": 32,
     "files": [
       {
         "file": "app-store-iphone-large-01.webp",
@@ -106,7 +106,7 @@
   },
   {
     "id": "firefox-addons",
-    "made": 8,
+    "made": 7,
     "files": [
       {
         "file": "firefox-addons-screenshot-01.webp",

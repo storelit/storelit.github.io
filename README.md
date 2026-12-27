@@ -71,7 +71,8 @@ What the front page shows of them stands in `src/front.json` and at the top of `
 2. If a model in `src/devices/shown.ts` or the app's `surfaces.ts` changed: `node studio/devices.mjs`, `node studio/surfaces.mjs`, and
    bake the sets again. They did not from 0.2.0 to 0.2.1. `devices.mjs` still expects the code of 0.2.0, and empties `src/devices`
    before it finds that out, so bring it up to date first.
-3. Draw everything, in the order above, then `node studio/posters.mjs`.
+3. Draw everything, in the order above, then start `pnpm dev` anew, as it loses files that were replaced while it ran, and run
+   `node studio/posters.mjs`.
 4. Compare `src/stage/terminal.ts` and the requirements in `index.html` with what the released app says.
 5. `pnpm check`, `pnpm build`, look at it with `studio/shots.mjs`, and push.
 
