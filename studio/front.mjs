@@ -17,7 +17,7 @@ export const STORES = [
   ['microsoft-store', 'tide', [/hero/, /poster/]],
   ['firefox-addons', 'undergrowth', [/screenshot-0[12]/]],
   ['edge-addons', 'still-lake', [/screenshot-0[12]/]],
-  ['snap-store', 'paperland', [/banner/, /screenshot-0[12]/]],
+  ['snap-store', 'loud', [/banner/, /screenshot-0[12]/]],
   ['product-hunt', 'loops', [/gallery-0[1-3]/, /thumbnail/]],
   ['gumroad', 'paper', [/cover-0[12]/, /thumbnail/]],
   ['link-previews', 'contour', [/post/, /github|link-1200/]],
