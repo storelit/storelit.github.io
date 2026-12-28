@@ -108,3 +108,8 @@ When the app's name or repository changes, edit `src/site.ts`, the wordmark and 
 - The note about Apple's marketing guidelines stays wherever an Apple-style device is shown, and in the footer.
 - One idea for each set: the word or the device, one colour, one more thing at most. No toys, no gloss, no bouncing.
 - No brand logos, no requests to other machines, no analytics.
+
+## Licence
+
+MIT, see `LICENSE`: the code of the page, its sets, letters and pictures. Bundled fonts and libraries keep their own licences, which are in
+`public/licences.txt`. The devices show products of their makers, who have nothing to do with Storelit.

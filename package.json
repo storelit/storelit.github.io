@@ -1,6 +1,7 @@
 {
   "name": "storelit-site",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
