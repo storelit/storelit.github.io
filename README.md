@@ -1,5 +1,11 @@
 # Storelit's website
 
+[![Deploy](https://github.com/storelit/storelit.github.io/actions/workflows/publish.yml/badge.svg)](https://github.com/storelit/storelit.github.io/actions/workflows/publish.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/storelit/storelit.github.io?style=flat)](https://github.com/storelit/storelit.github.io/stargazers)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
+
 One camera that moves through seven sets while you scroll. The app has its own repository.
 
 ```sh
@@ -108,13 +114,6 @@ When the app's name or repository changes, edit `src/site.ts`, the wordmark and 
 - The note about Apple's marketing guidelines stays wherever an Apple-style device is shown, and in the footer.
 - One idea for each set: the word or the device, one colour, one more thing at most. No toys, no gloss, no bouncing.
 - No brand logos, no requests to other machines, no analytics.
-
-## Support
-
-If Storelit helps you, you can buy me a coffee on Ko-fi or sponsor the work on GitHub.
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
 
 ## Licence
 
