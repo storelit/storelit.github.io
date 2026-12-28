@@ -65,6 +65,13 @@ What the front page shows of them stands in `src/front.json` and at the top of `
 
 ## At a release of the app
 
+**Usually only the text changes.** The pictures and films are good as they are and are not drawn anew for each version
+(decided 2026-12-28), so `VERSION` in `studio/showcase-app.mjs` stays that of the app that drew them, now 0.2.1, and the showcase
+names it. Bring `index.html`, `showcase.html` and `src/stage/terminal.ts` up to date with what the new version has, and check that it still
+knows every template, mockup and film in `src/showcase.json`, since people copy prompts with those names.
+
+If they are to be drawn anew after all:
+
 1. Set `VERSION` in `studio/showcase-app.mjs`. Before the release is out, `STORELIT_PACKAGE=<file.tgz>` names a packed app
    instead (`pnpm pack:app` in its repository), and `STORELIT_REPO` another checkout of it. Those pictures are for trying:
    draw them again without the two when the release is there.
